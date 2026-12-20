@@ -69,16 +69,16 @@
           <aside class="tile span-2" aria-labelledby="release-title">
             <header>
               <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#tag"/></svg>Latest release</p>
-              <h2 id="release-title">Slath 0.3: merge requests and forks</h2>
+              <h2 id="release-title">Slath 0.4: stacks and agent work</h2>
             </header>
             <ul class="facts">
-              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#git-pull-request"/></svg><span>Merge requests that follow each change across rebases, for Git and jj alike</span></li>
-              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#git-fork"/></svg><span>Forks, reviews, suggestions, required checks, and merge when ready</span></li>
-              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#bot"/></svg><span>Bots with guardrails for agents and CI</span></li>
-              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#shield-check"/></svg><span>Push protection for secrets, and signed releases</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#git-pull-request"/></svg><span>Stacks reviewed and landed change by change, with Git and jj alike</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#bot"/></svg><span>Work orders and MCP for agents, with tokens for one task</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#list-checks"/></svg><span>Facts, briefs, review tiers, and code owners for review that scales</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#folder-tree"/></svg><span>Projects inside a repository, for monorepos</span></li>
             </ul>
-            <p>It's the first release built for real use, and every later release updates from it by restarting.</p>
-            <a class="more" href="https://github.com/slath-org/slath/releases/tag/v0.3.0">Release notes<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#external-link"/></svg></a>
+            <p>It updates from 0.3 by restarting.</p>
+            <a class="more" href="https://github.com/slath-org/slath/releases/tag/v0.4.0">Release notes<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#external-link"/></svg></a>
           </aside>
         </div>
       </div>
@@ -157,7 +157,7 @@
                 <li>
                   <p>Download the release's Compose files and start the sandbox:</p>
                   <div class="command">
-                    <pre tabindex="0" id="cmd-sandbox-start"><code>curl -fsSL https://github.com/slath-org/slath/releases/download/v0.3.0/slath-compose-0.3.0.tar.gz | tar -xz
+                    <pre tabindex="0" id="cmd-sandbox-start"><code>curl -fsSL https://github.com/slath-org/slath/releases/download/v0.4.0/slath-compose-0.4.0.tar.gz | tar -xz
 cd compose/agent-sandbox
 docker compose up -d
 docker compose logs seed   # wait for "Slath agent sandbox"</code></pre>
@@ -204,7 +204,7 @@ git push origin say-hello</code></pre>
                 <li>
                   <p>Download the release's Compose files and set the database password:</p>
                   <div class="command">
-                    <pre tabindex="0" id="cmd-compose-get"><code>curl -fsSL https://github.com/slath-org/slath/releases/download/v0.3.0/slath-compose-0.3.0.tar.gz | tar -xz
+                    <pre tabindex="0" id="cmd-compose-get"><code>curl -fsSL https://github.com/slath-org/slath/releases/download/v0.4.0/slath-compose-0.4.0.tar.gz | tar -xz
 cd compose
 printf 'SLATH_DB_PASSWORD=%s\nSLATH_PUBLIC_URL=http://localhost:3000\n' "$(openssl rand -hex 24)" &gt; .env</code></pre>
                     <button class="icon-button copy" type="button" data-copy="cmd-compose-get" hidden><svg class="icon icon-copy" aria-hidden="true"><use href="assets/icons.svg#copy"/></svg><svg class="icon icon-copied" aria-hidden="true"><use href="assets/icons.svg#check"/></svg><span class="tip">Copy commands</span></button>
@@ -237,12 +237,12 @@ docker compose run --rm slath admin create-user --admin \
 
             <div class="choice-panel">
               <h3>Linux server</h3>
-              <p>For a host with systemd and glibc 2.41 or newer, such as Debian 13, Ubuntu 25.04, or Fedora 42. Install PostgreSQL 15 or newer with its contrib modules, Git, and OpenSSH from your distribution first.</p>
+              <p>For a host with systemd and glibc 2.41 or newer, such as Debian 13, Ubuntu 25.04, or Fedora 42. Install PostgreSQL 15 or newer with its contrib modules, Git 2.56.1 or newer, and OpenSSH first. Until 1.0, Slath needs the newest stable Git, which your distribution may not ship yet.</p>
               <ol class="steps">
                 <li>
                   <p>Download the binary, check its signature with the GitHub CLI, and install it. On ARM servers, use <code>aarch64</code> in place of <code>x86_64</code>.</p>
                   <div class="command">
-                    <pre tabindex="0" id="cmd-server-get"><code>v=0.3.0
+                    <pre tabindex="0" id="cmd-server-get"><code>v=0.4.0
 gh release download "v$v" --repo slath-org/slath --pattern "slath-$v-x86_64-linux"
 gh attestation verify "slath-$v-x86_64-linux" --repo slath-org/slath \
     --signer-workflow slath-org/slath/.github/workflows/release.yml \
@@ -276,18 +276,18 @@ sudo slath setup --public-url https://git.example.org \
               </header>
               <ul class="links">
                 <li><a href="docs/latest/user/merge-requests.html">Merge requests</a>: push a branch, review it, and merge it.</li>
-                <li><a href="docs/latest/user/forks.html">Forks</a>: contribute to repositories you can't write to.</li>
-                <li><a href="docs/latest/user/bots.html">Bots</a>: give an agent or CI job its own account.</li>
+                <li><a href="docs/latest/user/stacks.html">Stacks</a>: review and land several changes one by one.</li>
+                <li><a href="docs/latest/user/agents.html">Working with AI agents</a>: bots, work orders, and briefs.</li>
                 <li><a href="docs/latest/admin/doctor.html">Diagnosing an installation</a>: <code>slath doctor</code> says what to fix.</li>
               </ul>
             </div>
             <div class="tile">
               <header>
-                <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#info"/></svg>Coming from 0.1 or 0.2</p>
-                <h3>Start with a new database</h3>
+                <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#info"/></svg>Coming from 0.3</p>
+                <h3>Install 0.4 and restart</h3>
               </header>
-              <p>The 0.1 and 0.2 previews can't be upgraded. Install 0.3 next to them with an empty database, import your repositories, and create new access tokens.</p>
-              <a class="more" href="docs/latest/admin/upgrading.html#coming-from-a-preview">Coming from a preview<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"/></svg></a>
+              <p>Slath checks the installation, backs it up, and migrates. Run <code>slath upgrade --check</code> first: it lists what 0.4 may need from you, such as a newer Git. The 0.1 and 0.2 previews can't be upgraded; start those with a new database.</p>
+              <a class="more" href="docs/latest/admin/upgrading.html#040">Changes in 0.4<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"/></svg></a>
             </div>
           </div>
         </div>
@@ -299,7 +299,7 @@ sudo slath setup --public-url https://git.example.org \
       <div class="wrap">
         <div class="section-head">
           <h2 id="features-title">What Slath does</h2>
-          <p>Slath 0.3 covers the daily work of a team: code, merge requests, reviews, forks, issues, and the bots that help with them.</p>
+          <p>Slath 0.4 covers the daily work of a team: code, merge requests and stacks, reviews, forks, issues, and the agents and bots that help with them.</p>
         </div>
         <div class="bento">
           <article class="tile span-4">
@@ -400,7 +400,7 @@ sudo slath setup --public-url https://git.example.org \
       <div class="wrap">
         <div class="section-head">
           <h2 id="docs-title">Documentation</h2>
-          <p>The guides for Slath 0.3. Each installation also serves its own at <code>/-/docs/</code>, and older versions are in the <a href="docs/versions.html">list of versions</a>.</p>
+          <p>The guides for Slath 0.4. Each installation also serves its own at <code>/-/docs/</code>, and older versions are in the <a href="docs/versions.html">list of versions</a>.</p>
         </div>
         <div class="bento">
           <nav class="tile" aria-labelledby="docs-use">
@@ -410,9 +410,13 @@ sudo slath setup --public-url https://git.example.org \
             </header>
             <ul class="links">
               <li><a href="docs/latest/user/merge-requests.html">Merge requests</a></li>
+              <li><a href="docs/latest/user/stacks.html">Stacks</a></li>
               <li><a href="docs/latest/user/forks.html">Forks</a></li>
+              <li><a href="docs/latest/user/code.html">Browsing code</a></li>
+              <li><a href="docs/latest/user/projects.html">Projects</a></li>
               <li><a href="docs/latest/user/bots.html">Bots</a></li>
               <li><a href="docs/latest/user/agents.html">Working with AI agents</a></li>
+              <li><a href="docs/latest/user/mcp.html">Connecting agents over MCP</a></li>
               <li><a href="docs/latest/user/webhooks.html">Webhooks</a></li>
               <li><a href="docs/latest/user/settings.html">Appearance and time zone</a></li>
             </ul>
@@ -458,38 +462,80 @@ sudo slath setup --public-url https://git.example.org \
           <div class="tile span-3">
             <header>
               <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg>Available</p>
-              <h3>In Slath 0.3</h3>
+              <h3>In Slath 0.4</h3>
             </header>
             <ul class="facts">
               <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg><span>Git over HTTPS and SSH, for Git and jj</span></li>
               <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg><span>Repositories, organizations, teams, and a code browser</span></li>
               <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg><span>Merge requests that follow changes across rebases, with reviews, threads, and suggestions</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg><span>Stacks reviewed change by change, partial landing, landing by push, and merge requests that land together</span></li>
               <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg><span>Forks, and merge requests from forks</span></li>
-              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg><span>Branch protection, required checks, and merge when ready</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg><span>Branch protection, required checks, review tiers, code owners, and merge when ready</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg><span>Facts computed from Git, and briefs that authors and agents write</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg><span>Projects in monorepos, tag rules, and checks that apply to some projects</span></li>
               <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg><span>Issues, labels, milestones, notifications, and search</span></li>
               <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg><span>Single sign-on with OpenID Connect, passkeys, and two-factor authentication</span></li>
-              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg><span>Bots with guardrails for agents and CI</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg><span>Bots with guardrails, work orders, and MCP for agents</span></li>
               <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg><span>Push protection for secrets</span></li>
               <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg><span>REST API, webhooks, and commit statuses</span></li>
               <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg><span>Import from other Git servers</span></li>
               <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg><span>Scheduled backups, <code>slath doctor</code>, updates by restarting, and signed releases</span></li>
             </ul>
-            <a class="more" href="https://github.com/slath-org/slath/blob/v0.3.0/CHANGELOG.md">Changelog<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#external-link"/></svg></a>
+            <a class="more" href="https://github.com/slath-org/slath/blob/v0.4.0/CHANGELOG.md">Changelog<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#external-link"/></svg></a>
+          </div>
+          <div class="span-3 stack">
+            <div class="tile">
+              <header>
+                <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg>Next release</p>
+                <h3>Slath 0.5: CI</h3>
+              </header>
+              <ul class="facts">
+                <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>Workflows in the GitHub Actions syntax, run by act_runner on separate machines, in containers or on hosts</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>A merge queue that tests the exact commits that will land</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>For monorepos: CI only for the affected projects, queue lanes, and batches that find the failing change</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>Approval before CI runs for outside contributions, and triage for them</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>Release pages with notes and files, code search, and private security reports</span></li>
+              </ul>
+              <p>From this release on, Slath is developed on Slath.</p>
+            </div>
+            <div class="tile">
+              <header>
+                <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg>Then</p>
+                <h3>Slath 0.9: release candidate</h3>
+              </header>
+              <ul class="facts">
+                <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>Export of all data, with briefs and audit events</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>An external security review, and performance and robustness work</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>MCP tools that write, with a person's approval for sensitive steps</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>Who and what wrote each line, in blame</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>Changes across many projects of a monorepo at once</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>The interface in four more languages, with right-to-left support</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>A converter for projects coming from GitHub</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="bento">
+          <div class="tile span-3">
+            <header>
+              <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg>Then</p>
+              <h3>Slath 1.0: stable</h3>
+            </header>
+            <ul class="facts">
+              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>Stable interfaces: the API, MCP tools, repository files, the export format, and the command line</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>Every test on the signed release artifacts</span></li>
+            </ul>
           </div>
           <div class="tile span-3">
             <header>
-              <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg>Planned</p>
-              <h3>Next, in about this order</h3>
+              <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg>Later</p>
+              <h3>After 1.0</h3>
             </header>
             <ul class="facts">
-              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>Stacks: review per change, a stack view, partial landing, and landing by push</span></li>
-              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>Work orders and context for agents, and read-only MCP</span></li>
-              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>Code owners, review tiers, and support for monorepos</span></li>
-              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>CI with GitHub Actions-style workflows on separate runners</span></li>
-              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>A merge queue, and approval for CI runs of outside contributions</span></li>
-              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>Data export and an external security review</span></li>
-              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>Stable interfaces with 1.0</span></li>
-              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>Federation with <a href="https://forgefed.org/">ForgeFed</a>, as experiments after 1.0</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>Packages for Linux distributions, Git LFS, a wiki, pull mirrors, and a package registry</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>Importers from GitLab, Gitea, and Forgejo</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>Diffs that understand the syntax of the code</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>Federation with <a href="https://forgefed.org/">ForgeFed</a>, as experiments in 2.x</span></li>
             </ul>
             <a class="more" href="https://github.com/slath-org/slath/issues">Discuss the plans in the issue tracker<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#external-link"/></svg></a>
           </div>
@@ -505,7 +551,7 @@ sudo slath setup --public-url https://git.example.org \
         </div>
         <div class="actions">
           <a class="button button-primary" href="https://github.com/slath-org/slath">Source code<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#external-link"/></svg></a>
-          <a class="button" href="https://github.com/slath-org/slath/blob/v0.3.0/CHANGELOG.md">Changelog<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#external-link"/></svg></a>
+          <a class="button" href="https://github.com/slath-org/slath/blob/v0.4.0/CHANGELOG.md">Changelog<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#external-link"/></svg></a>
           <a class="button" href="https://github.com/slath-org/slath/blob/main/CONTRIBUTING.md">Contributing<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#external-link"/></svg></a>
           <a class="button" href="https://github.com/slath-org/slath/blob/main/SECURITY.md">Report a security issue<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#external-link"/></svg></a>
         </div>
