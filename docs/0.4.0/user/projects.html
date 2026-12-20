@@ -1,0 +1,246 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de> -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Projects · Slath 0.4.0 documentation</title>
+<link rel="stylesheet" href="../_theme/tokens.css">
+<link rel="stylesheet" href="../_theme/docs.css">
+<link rel="icon" type="image/svg+xml" href="../_theme/logo-light.svg" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/svg+xml" href="../_theme/logo-dark.svg" media="(prefers-color-scheme: dark)">
+<script src="../_theme/docs.js" defer></script>
+</head>
+<body>
+<a class="docs-skip" href="#content">Skip to the content</a>
+<header class="docs-header">
+  <a class="docs-home" href="../index.html"><img class="docs-logo docs-logo-light" src="../_theme/logo-light.svg" alt="" width="24" height="24"><img class="docs-logo docs-logo-dark" src="../_theme/logo-dark.svg" alt="" width="24" height="24">Slath documentation</a>
+  <a class="docs-contents-link" href="#docs-nav">Contents</a>
+  <p class="docs-version"><a href="../../versions.html" data-versions="../../versions.json" data-current="0.4.0">Version 0.4.0: other versions</a></p>
+</header>
+<div class="docs-layout">
+<main id="content" class="docs-content">
+<h1 id="projects">Projects<a href="#projects" aria-label="Link to heading 'Projects'" class="anchor"></a></h1>
+<p>A repository can hold several projects: a web front end, an API, a few
+libraries. In Slath a project is a named folder of the repository, its
+<strong>root</strong>. Projects come from the default branch, like
+<a href="merge-requests.html#path-classes">path classes</a> and
+<a href="merge-requests.html#owners">owner files</a>, so a merge request can't move
+itself into or out of a project, and merge requests made with Git, with
+jj, or with both see the same projects.</p>
+<h2 id="without-setup-workspaces">Without setup: workspaces<a href="#without-setup-workspaces" aria-label="Link to heading 'Without setup: workspaces'" class="anchor"></a></h2>
+<p>A workspace repository gets its projects without any file. Slath reads
+the workspace manifests in the default branch's root folder and makes a
+project of each member folder:</p>
+<div class="docs-table" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Workspace</th>
+<th>Read from</th>
+<th>A member is a folder with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cargo</td>
+<td><code>Cargo.toml</code>: <code>[workspace] members</code>, without <code>exclude</code></td>
+<td><code>Cargo.toml</code></td>
+</tr>
+<tr>
+<td>pnpm</td>
+<td><code>pnpm-workspace.yaml</code>: <code>packages</code> (<code>!</code> excludes)</td>
+<td><code>package.json</code></td>
+</tr>
+<tr>
+<td>uv</td>
+<td><code>pyproject.toml</code>: <code>[tool.uv.workspace] members</code>, without <code>exclude</code></td>
+<td><code>pyproject.toml</code></td>
+</tr>
+<tr>
+<td>Go</td>
+<td><code>go.work</code>: <code>use</code></td>
+<td><code>go.mod</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>A detected project is named after its folder, in lowercase, with
+characters other than letters, digits, and <code>-</code> as <code>-</code>: <code>crates/core</code>
+becomes <code>core</code>, <code>py/my_lib</code> becomes <code>my-lib</code>. It's labeled with where it
+was detected from ("detected from Cargo.toml"). The repository's root
+folder is never a project. From <code>pnpm-workspace.yaml</code>, only a plain list
+of <code>packages</code> is read.</p>
+<h2 id="the-projects-tab">The Projects tab<a href="#the-projects-tab" aria-label="Link to heading 'The Projects tab'" class="anchor"></a></h2>
+<p>A repository with projects has a <strong>Projects</strong> tab next to its files. It
+lists each project with its folder, where it was detected from, its
+owners, and its description, and above them what's wrong with the file
+(see below). A project with open work also shows a small bar of its open
+merge requests by readiness and how many open issues name it. A
+project's page shows the same and what's open in the
+project:</p>
+<ul>
+<li>its open merge requests, those whose current revision changes a file
+in its folder: a bar shows at a glance how many are ready, blocking,
+or waiting, and below it the first ten, ready ones first (<strong>All N</strong>
+opens the merge request list filtered by the project);</li>
+<li>its open issues, those that name it, with <strong>New issue</strong>, which starts
+an issue with the project chosen;</li>
+<li>the newest commits of the default branch in its folder (<strong>All
+commits</strong> for the rest), and the README of its folder.</li>
+</ul>
+<h2 id="in-merge-requests">In merge requests<a href="#in-merge-requests" aria-label="Link to heading 'In merge requests'" class="anchor"></a></h2>
+<p>A changed file touches a project when it's in the project's folder or
+below, ignoring letter case; a renamed file touches by its old and its
+new path. The <strong>Facts</strong> panel of a merge request and of each change says
+which projects it touches ("Projects: engine (1 file)"), each linking to
+its page, and the facts API has them as <code>projects</code>. Projects come from
+the default branch, so a merge request that edits
+<code>.slath/projects.toml</code> is still read with the default branch's projects.</p>
+<p>The merge request list's <strong>Filters</strong> have a <strong>Project</strong> field in a
+repository with projects: it shows the merge requests whose current
+revision changes a file in the project's folder, as the default branch
+defines the project now. The API takes the same as <code>project=&lt;name&gt;</code> on
+<code>GET …/merge-requests</code>; a name that isn't a project is an error there,
+and in the list a notice says so.</p>
+<p>Branch protection can require a check only for merge requests that touch
+a project: <code>ci/web when web</code> in its <strong>Required status checks</strong> (see
+<a href="merge-requests.html#checks-for-one-part-of-a-repository">Checks for one part of a repository</a>).</p>
+<h2 id="watching-a-project">Watching a project<a href="#watching-a-project" aria-label="Link to heading 'Watching a project'" class="anchor"></a></h2>
+<p><strong>Watch</strong> on a project's page notifies you, as watching the repository
+would, of merge requests whose current revision changes a file in the
+project's folder and of issues that name the project; <strong>Unwatch</strong>
+ends it. Ignoring the repository or a thread still wins, and you hear
+only of what you can read. A watch is kept by the project's name: when
+the project goes away it notifies of nothing, and it applies again if a
+project of that name comes back. The API has the same as
+<code>PUT /api/v1/repos/{ns}/{repo}/projects/{name}/subscription</code> with
+<code>{"state": "watching"}</code>, and <code>DELETE</code> to stop.</p>
+<h2 id="in-issues">In issues<a href="#in-issues" aria-label="Link to heading 'In issues'" class="anchor"></a></h2>
+<p>An issue can name one project. Choose it under <strong>Project</strong> when you open
+the issue; the issue then starts with the labels the project names in
+<code>.slath/projects.toml</code>. Those who may set an issue's milestone can change
+or remove its project in the issue's sidebar, and the timeline records
+each change. The issue list's <strong>Filters</strong> have a <strong>Project</strong> field in a
+repository with projects, and the API takes <code>project</code> when opening,
+editing (an empty name removes it), and listing issues.</p>
+<p>An issue keeps its project's name when the project goes away later: the
+sidebar then shows the name without a link, and the list still finds the
+issue by it.</p>
+<h2 id="releases-tags">Releases: tags<a href="#releases-tags" aria-label="Link to heading 'Releases: tags'" class="anchor"></a></h2>
+<p>Each project's releases are usually tags named after it. The <strong>Tags</strong>
+page's <strong>Project</strong> field, shown in a repository with projects, lists a
+project's tags: those named <code>web@1.2.0</code>, <code>web/v1.2.0</code>, <code>web-v1.2.0</code>, or,
+as Go does, after its root (<code>apps/web/v1.2.0</code>). <strong>Name starts with</strong>
+narrows the list further. The API takes the same as <code>project</code> and
+<code>prefix</code> (<code>GET /api/v1/repos/{ns}/{repo}/tags?project=web</code>).</p>
+<p>To decide who may publish a project's releases, and to keep published
+ones from moving, repository administrators add a tag rule for its tags,
+such as <code>web@*</code> (see <a href="../admin/repositories.html#tag-rules">Tag rules</a>).</p>
+<h2 id="naming-projects-slathprojectstoml">Naming projects: <code>.slath/projects.toml</code><a href="#naming-projects-slathprojectstoml" aria-label="Link to heading 'Naming projects: .slath/projects.toml'" class="anchor"></a></h2>
+<p>To name a project, describe it, or leave detection out, add
+<code>.slath/projects.toml</code> to the default branch:</p>
+<pre tabindex="0"><code class="language-toml">detect = ["cargo"]           # workspaces to read: cargo, pnpm, uv, go (default all; [] for none)
+
+[web]
+root = "apps/web"
+description = "The web front end."
+labels = ["frontend"]        # labels a new issue for the project starts with
+
+[engine]
+root = "crates/core"         # replaces the project detected for this folder
+</code></pre>
+<p>Names have 1 to 40 lowercase letters, digits, and <code>-</code>, and start with a
+letter. <code>root</code> is a folder from the repository's root, such as
+<code>apps/web</code>; it doesn't have to exist yet. The description is plain text
+of at most 1 KiB. Labels must be labels of the repository; others are
+left out. A project's <strong>owners</strong> are the owners of its root folder in the
+<a href="merge-requests.html#owners">owner files</a>, so the file has no owners of
+its own. The file is under <code>.slath/</code>, so it's a sensitive path: bots
+can't change it, and a change to it needs a maintainer's approval.</p>
+<p>A file holds at most 500 projects. A file change takes effect when it
+reaches the default branch.</p>
+<h2 id="whats-wrong-with-the-file">What's wrong with the file<a href="#whats-wrong-with-the-file" aria-label="Link to heading 'What's wrong with the file'" class="anchor"></a></h2>
+<p>Slath reports every entry it can't use, and an entry with an error
+doesn't apply while the others do:</p>
+<ul>
+<li>the file isn't TOML (then only detected projects apply), a key Slath
+doesn't know, a bad name, or a bad root;</li>
+<li>two projects with the same root: the one whose name sorts later
+doesn't apply, and a detected one gives way to the file's;</li>
+<li>a detected name that another project has, or a folder whose name makes
+no valid one: name it in the file;</li>
+<li>a workspace manifest that doesn't parse.</li>
+</ul>
+<p>Notices change nothing: a root that isn't a folder on the default branch
+yet, an unknown label, and <strong>nested roots</strong>. A project inside another
+one's root is allowed; a change there touches both.</p>
+<p>The Projects tab shows the errors and notices above the list. The API
+lists the projects with them, <code>GET /api/v1/repos/{ns}/{repo}/projects</code>,
+and shows one project with its newest commits and its open merge
+requests (counted by readiness) and issues,
+<code>GET /api/v1/repos/{ns}/{repo}/projects/{name}</code>. Anyone who can read the
+repository can read them.</p>
+
+<nav class="docs-pager" aria-label="Previous and next page"><a rel="prev" href="../user/merge-requests.html">Previous: Merge requests</a><a rel="next" href="../user/stacks.html">Next: Stacks</a></nav>
+</main>
+<nav class="docs-nav" id="docs-nav" aria-label="Documentation">
+<ul>
+<li><span class="docs-nav-section">Using Slath</span>
+<ul>
+<li><a href="../user/bots.html">Bots</a></li>
+<li><a href="../user/code.html">Browsing code</a></li>
+<li><a href="../user/mcp.html">Connecting agents over MCP</a></li>
+<li><a href="../user/forks.html">Forks</a></li>
+<li><a href="../user/navigation.html">Getting around</a></li>
+<li><a href="../user/merge-requests.html">Merge requests</a></li>
+<li><a href="../user/projects.html" aria-current="page">Projects</a></li>
+<li><a href="../user/stacks.html">Stacks</a></li>
+<li><a href="../user/webhooks.html">Webhooks</a></li>
+<li><a href="../user/agents.html">Working with AI agents</a></li>
+<li><a href="../user/settings.html">Your settings</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Administration</span>
+<ul>
+<li><a href="../admin/accounts.html">Accounts and sign-in</a></li>
+<li><a href="../admin/backup.html">Backup and restore</a></li>
+<li><a href="../admin/doctor.html">Diagnosing an installation</a></li>
+<li><a href="../admin/email.html">Email</a></li>
+<li><a href="../admin/install.html">Installing Slath</a></li>
+<li><a href="../admin/appearance.html">Instance logo</a></li>
+<li><a href="../admin/push-protection.html">Push protection</a></li>
+<li><a href="../admin/repositories.html">Repositories</a></li>
+<li><a href="../admin/secrets.html">Secrets and the master key</a></li>
+<li><a href="../admin/bootstrap.html">Setting up an instance from a file</a></li>
+<li><a href="../admin/upgrading.html">Upgrading Slath</a></li>
+<li><a href="../admin/verify.html">Verifying a release</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Command line</span>
+<ul>
+<li><a href="../cli/index.html">JSON output of slath commands</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Contributing</span>
+<ul>
+<li><a href="../dev/setup.html">Developer setup</a></li>
+<li><a href="../dev/upgrades.html">Keeping upgrades safe</a></li>
+<li><a href="../dev/releasing.html">Releasing</a></li>
+</ul></li>
+<li><span class="docs-nav-section">API reference</span>
+<ul>
+<li><a href="../api/index.html">API reference</a></li>
+<li><a href="../api/bots.html">Bots</a></li>
+<li><a href="../api/issues.html">Issues</a></li>
+<li><a href="../api/merge-requests.html">Merge requests</a></li>
+<li><a href="../api/meta.html">Meta</a></li>
+<li><a href="../api/orgs.html">Orgs</a></li>
+<li><a href="../api/repos.html">Repos</a></li>
+<li><a href="../api/statuses.html">Statuses</a></li>
+<li><a href="../api/user.html">User</a></li>
+<li><a href="../api/webhooks.html">Webhooks</a></li>
+<li><a href="../api/work-orders.html">Work orders</a></li>
+</ul></li>
+</ul>
+</nav>
+</div>
+</body>
+</html>

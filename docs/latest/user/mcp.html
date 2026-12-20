@@ -1,0 +1,467 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de> -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Connecting agents over MCP · Slath 0.4.0 documentation</title>
+<link rel="stylesheet" href="../_theme/tokens.css">
+<link rel="stylesheet" href="../_theme/docs.css">
+<link rel="icon" type="image/svg+xml" href="../_theme/logo-light.svg" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/svg+xml" href="../_theme/logo-dark.svg" media="(prefers-color-scheme: dark)">
+<script src="../_theme/docs.js" defer></script>
+</head>
+<body>
+<a class="docs-skip" href="#content">Skip to the content</a>
+<header class="docs-header">
+  <a class="docs-home" href="../index.html"><img class="docs-logo docs-logo-light" src="../_theme/logo-light.svg" alt="" width="24" height="24"><img class="docs-logo docs-logo-dark" src="../_theme/logo-dark.svg" alt="" width="24" height="24">Slath documentation</a>
+  <a class="docs-contents-link" href="#docs-nav">Contents</a>
+  <p class="docs-version"><a href="../../versions.html" data-versions="../../versions.json" data-current="0.4.0">Version 0.4.0: other versions</a></p>
+</header>
+<div class="docs-layout">
+<main id="content" class="docs-content">
+<h1 id="connecting-agents-over-mcp">Connecting agents over MCP<a href="#connecting-agents-over-mcp" aria-label="Link to heading 'Connecting agents over MCP'" class="anchor"></a></h1>
+<p>Agents that speak the Model Context Protocol (MCP) can work with Slath
+without custom code or anything installed: read repositories, files,
+issues, merge requests with their stacks and mergeability, the one-call
+iteration view, review threads, and checks, and write the few things
+agents write themselves: a record of how they made a change, a brief of
+what it's for, and the claim of a work order. The endpoint is <code>/api/mcp</code>
+on your Slath instance, for example <code>https://git.example.org/api/mcp</code>.</p>
+<p>Every MCP tool runs one operation of the <a href="agents.html#surfaces-for-programs">REST API</a>
+as you and returns that operation's response. So a tool can do exactly what
+your token can do through the API, nothing more, and a repository you may
+not see looks like one that doesn't exist. Most tools only read; the
+<a href="#write-tools">write tools</a> change exactly what their API operations
+change.</p>
+<h2 id="connect-a-client">Connect a client<a href="#connect-a-client" aria-label="Link to heading 'Connect a client'" class="anchor"></a></h2>
+<p>Create a token for the agent, ideally for its own <a href="bots.html">bot</a>, with the
+<code>repo:read</code> scope and restricted to the repositories it works on. Add
+<code>repo:write</code> for uploading context records and <code>mrs:write</code> for writing
+briefs. An agent working on a <a href="agents.html#work-orders-delegating-one-task">work order</a>
+uses the order's task token instead; see
+<a href="#working-on-a-work-order">Working on a work order</a>. Then add
+Slath as a remote MCP server ("streamable HTTP") that sends the token in the
+<code>Authorization</code> header. With Claude Code, for example:</p>
+<pre tabindex="0"><code class="language-sh">claude mcp add --transport http slath https://git.example.org/api/mcp \
+  --header "Authorization: Bearer $SLATH_TOKEN"
+</code></pre>
+<p>Other clients take the same three things: the URL, the transport
+(streamable HTTP), and the header. Without a token, the tools see what
+anonymous visitors see.</p>
+<p>Slath doesn't offer the OAuth sign-in some clients try first; configure the
+header instead. If a client insists on OAuth, it gets <code>401</code> and stops.</p>
+<h2 id="working-on-a-work-order">Working on a work order<a href="#working-on-a-work-order" aria-label="Link to heading 'Working on a work order'" class="anchor"></a></h2>
+<p>A work order keeps a bot to one task: its branches, its budget, and
+whose text it reads. An agent needs nothing besides MCP, Git, and jj to
+carry one through: read the order, push to a <code>wo/&lt;n&gt;/</code> branch, open the
+merge request, write its brief, and mark it ready all have a tool. These limits bind the order's task token, which
+claiming the order returns and which lasts an hour. An MCP client sends
+the header it was configured with, though, and Git the password it was
+given. So the agent needs a way to get the current task token, and a new
+one before the old one expires.</p>
+<p>The agent sandbox has examples that do this, in
+<code>deploy/compose/agent-sandbox/agent/</code> (Python 3.9 or later, Linux and
+macOS). Nobody needs them to use Slath: people using Git or jj push as
+always, and an agent that works without work orders connects as
+described <a href="#connect-a-client">above</a>.</p>
+<p>Give the agent a bot that <a href="bots.html#only-through-work-orders">works only through work orders</a> and
+a token for it with only the <code>work_orders:claim</code> scope. If the agent is
+ever left with that token instead of a task token, it can list, read,
+and claim its orders, and nothing else.</p>
+<h3 id="the-token-cache">The token cache<a href="#the-token-cache" aria-label="Link to heading 'The token cache'" class="anchor"></a></h3>
+<p><code>slath-task-token</code> claims the order with the claim token, keeps the
+task token in a private file (<code>$XDG_RUNTIME_DIR/slath</code>, or
+<code>~/.cache/slath</code>), and claims again when less than five minutes are
+left. Everything the agent runs reads the token from there, so the MCP
+client and Git always use the same one. Configure it in the environment
+you start the agent from:</p>
+<pre tabindex="0"><code class="language-sh">export PATH="/path/to/agent-sandbox/agent:$PATH"
+export SLATH_URL=https://git.example.org
+export SLATH_CLAIM_TOKEN_FILE=~/.config/slath/claim-token
+export SLATH_WORK_ORDER=acme/app/3        # namespace/repository/number
+slath-task-token token                    # claims, and prints the task token
+</code></pre>
+<p><code>SLATH_RENEW_MINUTES</code> changes the five minutes. If claiming fails, for
+example because the order ended, it says why (such as <code>(ended)</code>) and
+exits with an error; it never falls back to the claim token. Claiming
+again revokes the earlier token, so give each order one agent.</p>
+<p><code>SLATH_URL</code> must use <code>https://</code>, unless the instance runs on the same
+machine (<code>http://127.0.0.1:3080</code>), and may not hold a user name or
+password. The helper never follows a redirect, so a token goes only to
+that address.</p>
+<p>Whatever the agent runs as your account can read the claim token's file
+and the cache, so it can claim the order too. That's what a
+work-orders-only bot is for: with either token, the agent can do no more
+than the order allows. To keep the claim token from the agent, run the
+agent as another account and give it only the task token.</p>
+<h3 id="claude-code">Claude Code<a href="#claude-code" aria-label="Link to heading 'Claude Code'" class="anchor"></a></h3>
+<p>Claude Code asks a <code>headersHelper</code> for its headers when it connects,
+reconnects, or gets a <code>401</code> or <code>403</code>. Add Slath to the project's
+<code>.mcp.json</code> (the sandbox has it as <code>claude-code.mcp.json</code>):</p>
+<pre tabindex="0"><code class="language-json">{
+  "mcpServers": {
+    "slath": {
+      "type": "http",
+      "url": "https://git.example.org/api/mcp",
+      "headersHelper": "slath-task-token headers"
+    }
+  }
+}
+</code></pre>
+<p>and start <code>claude</code> in the shell where the <code>SLATH_*</code> variables are set.
+The helper checks the cached token first and claims again if the
+instance rejected it.</p>
+<h3 id="codex">Codex<a href="#codex" aria-label="Link to heading 'Codex'" class="anchor"></a></h3>
+<p>Codex reads a bearer token from an environment variable when it
+starts. Add to <code>~/.codex/config.toml</code>:</p>
+<pre tabindex="0"><code class="language-toml">[mcp_servers.slath]
+url = "https://git.example.org/api/mcp"
+bearer_token_env_var = "SLATH_TASK_TOKEN"
+</code></pre>
+<p>and start it through the wrapper, which claims a fresh token, puts it in
+<code>SLATH_TASK_TOKEN</code>, and ends the session shortly before the token
+expires, with exit code 124. Codex's <code>workspace-write</code> sandbox blocks the
+network and keeps <code>.git</code> read-only, so let it commit and push:</p>
+<pre tabindex="0"><code class="language-sh">slath-task-token exec -- codex exec --sandbox workspace-write \
+  -c sandbox_workspace_write.network_access=true --add-dir "$PWD/.git" \
+  "Carry out work order 3 of acme/app."
+</code></pre>
+<p>For a jj checkout, add <code>--add-dir "$PWD/.jj"</code>. Inside the session, Git's
+credential helper answers with the session's token too, without touching
+the cache. The session doesn't get <code>SLATH_CLAIM_TOKEN</code> or
+<code>SLATH_CLAIM_TOKEN_FILE</code>, so the helpers inside it can't claim again. One session lasts at most one token lifetime (an hour by
+default, set by the instance's administrator); start the next one the
+same way.</p>
+<h3 id="git-and-jj">Git and jj<a href="#git-and-jj" aria-label="Link to heading 'Git and jj'" class="anchor"></a></h3>
+<p>Pushes need the task token too. Make <code>slath-task-token</code> Git's only
+credential helper for your instance, for the account the agent runs
+as:</p>
+<pre tabindex="0"><code class="language-sh">git config --global credential.https://git.example.org.helper ''
+git config --global --add credential.https://git.example.org.helper \
+  '/path/to/agent-sandbox/agent/slath-task-token git-credential'
+</code></pre>
+<p>The empty first value matters: without it, a helper you configured for
+all hosts (such as <code>cache</code> or <code>store</code>) is asked first and may answer
+with a token it saved earlier, and Git would push with that instead.
+The helper answers only for <code>SLATH_URL</code>'s address, so other remotes keep
+their credentials. Git still hands a token that worked to every helper
+configured after these lines (in a repository's own configuration, for
+example) to store; a stored task token stops working at the next claim
+or within the hour. Clone and push without a token in the URL:</p>
+<pre tabindex="0"><code class="language-sh">git clone https://git.example.org/acme/app.git
+git push origin HEAD:wo/3/fix
+</code></pre>
+<p>jj pushes through Git, so the same helper serves <code>jj git clone</code> and
+<code>jj git push --bookmark wo/3/fix</code>.</p>
+<h3 id="trying-it-without-a-model">Trying it without a model<a href="#trying-it-without-a-model" aria-label="Link to heading 'Trying it without a model'" class="anchor"></a></h3>
+<p><code>scripted-agent</code> is an MCP client without a model that does what a
+connected agent would: it reads the order and its issue, submits a plan
+if the order asks for one (and waits until it's approved), pushes a
+commit from a Git or jj checkout, opens a draft merge request, writes a
+brief for its change, and marks it ready. It prints one line per step:</p>
+<pre tabindex="0"><code class="language-sh">scripted-agent --tool git --workdir /tmp/try
+</code></pre>
+<p>If it gets through, your configuration works; Slath's own tests run it
+the same way.</p>
+<h2 id="what-an-instance-supports">What an instance supports<a href="#what-an-instance-supports" aria-label="Link to heading 'What an instance supports'" class="anchor"></a></h2>
+<p>There's no separate discovery endpoint. An agent finds out what an
+instance offers from what it uses anyway:</p>
+<ul>
+<li><code>/api/v1/openapi.json</code> describes every API operation of the
+instance's version, with scopes and errors.</li>
+<li>MCP's <code>initialize</code> returns the protocol version and Slath's version
+(<code>serverInfo.version</code>); <code>tools/list</code> returns every tool with its input
+schema.</li>
+<li>Limits come back where they apply: a claim's <code>expires_at</code> says how
+long its token lasts; a <code>max_bytes</code> that's too small gets <code>422</code> with
+<code>required_bytes</code>; and every response carries the <code>RateLimit-*</code> headers.</li>
+</ul>
+<h2 id="tools">Tools<a href="#tools" aria-label="Link to heading 'Tools'" class="anchor"></a></h2>
+<div class="docs-table" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>What it returns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>list_repos</code>, <code>get_repo</code>, <code>search_repos</code></td>
+<td>Repositories you can see</td>
+</tr>
+<tr>
+<td><code>list_branches</code>, <code>list_tags</code>, <code>list_commits</code>, <code>get_commit</code></td>
+<td>Refs and history</td>
+</tr>
+<tr>
+<td><code>get_tree</code>, <code>get_blob</code></td>
+<td>A directory or a file at a branch, tag, or commit</td>
+</tr>
+<tr>
+<td><code>get_commit_diff</code></td>
+<td>A commit's diff as plain text</td>
+</tr>
+<tr>
+<td><code>list_issues</code>, <code>get_issue</code>, <code>list_issue_comments</code>, <code>search_issues</code></td>
+<td>Issues and their discussion</td>
+</tr>
+<tr>
+<td><code>list_merge_requests</code>, <code>get_merge_request</code>, <code>get_merge_request_diff</code></td>
+<td>Merge requests and their current diff</td>
+</tr>
+<tr>
+<td><code>get_stack</code>, <code>list_revisions</code>, <code>get_interdiff</code></td>
+<td>The changes of a merge request, its revisions, and what changed between two of them</td>
+</tr>
+<tr>
+<td><code>get_iteration</code></td>
+<td>Everything for the next round in one call: the current revision, the interdiff since yours, failing required checks, unresolved threads, and mergeability; <code>max_bytes</code> fits it to a budget</td>
+</tr>
+<tr>
+<td><code>get_mergeability</code>, <code>get_ledger</code></td>
+<td>What blocks a merge, and how review state came about</td>
+</tr>
+<tr>
+<td><code>get_merge_request_facts</code></td>
+<td>What Slath sees in a diff: size, sensitive paths, dependency changes, deleted tests, binaries, mode changes, hidden characters, possible secrets, bot sign-offs (<a href="merge-requests.html#facts">facts</a>)</td>
+</tr>
+<tr>
+<td><code>get_merge_request_involvement</code></td>
+<td>AI involvement: commits bots pushed or Slath wrote for them, and the trailers that claim an agent took part (<a href="merge-requests.html#ai-involvement">AI involvement</a>)</td>
+</tr>
+<tr>
+<td><code>get_group</code></td>
+<td>Merge requests linked to land together</td>
+</tr>
+<tr>
+<td><code>list_threads</code>, <code>list_reviews</code>, <code>list_merge_request_comments</code></td>
+<td>Review threads, reviews, and the conversation</td>
+</tr>
+<tr>
+<td><code>list_statuses</code></td>
+<td>The checks on a commit</td>
+</tr>
+<tr>
+<td><code>list_merge_request_briefs</code></td>
+<td>A merge request's own briefs, one per revision, across its changes (<a href="agents.html#briefs-what-a-change-is-for">briefs</a>)</td>
+</tr>
+<tr>
+<td><code>list_change_briefs</code></td>
+<td>A change's briefs: items saying what each version is for, what it changes, and how it was checked (<a href="agents.html#briefs-what-a-change-is-for">briefs</a>)</td>
+</tr>
+<tr>
+<td><code>list_context_records</code>, <code>get_context_record</code></td>
+<td>Agents' records of how changes were made, where you may see them (<a href="agents.html#context-records-how-a-change-was-made">context records</a>)</td>
+</tr>
+<tr>
+<td><code>list_assigned_work_orders</code>, <code>list_work_orders</code>, <code>get_work_order</code>, <code>list_work_order_events</code>, <code>get_work_order_state</code>, <code>get_merge_request_state</code>, <code>list_work_order_plans</code></td>
+<td>Work orders: the ones assigned to your bot, a repository's, one order, and what happened under it, an order's or merge request's state in one read (<code>max_bytes</code> fits it to a budget), and an order's plan versions (<a href="agents.html#work-orders-delegating-one-task">work orders</a>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The arguments are the operation's path and query parameters, such as
+<code>ns</code>, <code>repo</code>, <code>number</code>, <code>ref</code>, and <code>path</code>. Lists come in pages: pass a
+page's <code>next_cursor</code> as <code>cursor</code> to get the next one. Each tool's
+description names the API operation it runs, and <code>tools/list</code> returns
+every tool with its input schema. Tools change only with the API, and
+existing ones keep their names and parameters.</p>
+<h2 id="write-tools">Write tools<a href="#write-tools" aria-label="Link to heading 'Write tools'" class="anchor"></a></h2>
+<div class="docs-table" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>What it does</th>
+<th>Token needs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>upload_context_record</code></td>
+<td>Uploads a <a href="agents.html#context-records-how-a-change-was-made">context record</a> (<code>POST …/context-records</code>)</td>
+<td><code>repo:write</code> and push access</td>
+</tr>
+<tr>
+<td><code>write_change_brief</code></td>
+<td>Writes a version's <a href="agents.html#briefs-what-a-change-is-for">brief</a> (<code>POST …/merge-requests/&lt;n&gt;/changes/&lt;change&gt;/briefs</code>)</td>
+<td><code>mrs:write</code>; the merge request's author or someone who may push its branch</td>
+</tr>
+<tr>
+<td><code>write_merge_request_brief</code></td>
+<td>Writes the merge request's own brief (<code>POST …/merge-requests/&lt;n&gt;/briefs</code>)</td>
+<td>as for a change's brief</td>
+</tr>
+<tr>
+<td><code>claim_work_order</code></td>
+<td>Claims a <a href="agents.html#work-orders-delegating-one-task">work order</a> and returns its task token once (<code>POST …/work-orders/&lt;n&gt;/claim</code>)</td>
+<td>the bot's <code>work_orders:claim</code> token</td>
+</tr>
+<tr>
+<td><code>submit_work_order_plan</code></td>
+<td>Submits a version of a work order's <a href="agents.html#plans-before-code">plan</a> (<code>POST …/work-orders/&lt;n&gt;/plans</code>)</td>
+<td>the order's task token, or a person's <code>repo:write</code> token with write access</td>
+</tr>
+<tr>
+<td><code>disclose_ai_involvement</code></td>
+<td>Gives the merge request's <a href="merge-requests.html#ai-involvement">disclosure of AI involvement</a> (<code>POST …/merge-requests/&lt;n&gt;/disclosure</code>)</td>
+<td>an <code>mrs:write</code> token of whoever may edit the description, or the order's task token on its merge request</td>
+</tr>
+<tr>
+<td><code>open_merge_request</code></td>
+<td>Opens a merge request from a pushed branch, as a draft with <code>"draft": true</code> (<code>POST …/merge-requests</code>)</td>
+<td>an <code>mrs:write</code> token of someone who may push the branch, or the order's task token from one of its <code>wo/&lt;n&gt;/</code> branches</td>
+</tr>
+<tr>
+<td><code>update_merge_request</code></td>
+<td>Changes a merge request's title or description, or marks it ready with <code>"draft": false</code> (<code>PATCH …/merge-requests/&lt;n&gt;</code>)</td>
+<td>as for the disclosure</td>
+</tr>
+</tbody>
+</table></div>
+<p>Besides the path arguments (<code>ns</code>, <code>repo</code>, <code>number</code>, <code>change</code>), the tools
+that send something take it as <code>body</code>, exactly the JSON the API operation
+takes. For <code>upload_context_record</code>, the tool's input schema includes the
+whole record schema, so a client can show the agent what a record holds.
+The operation checks the body as the API does: a record or brief with a
+secret, or a brief that points at a place outside its diff, is refused
+with each problem's JSON pointer, and nothing of it is kept.</p>
+<p>For example, an agent writes a brief for change <code>wtmqulxn</code> of !12 with:</p>
+<pre tabindex="0"><code class="language-json">{"name": "write_change_brief", "arguments": {
+  "ns": "acme", "repo": "app", "number": 12, "change": "wtmqulxn",
+  "body": {"schema": "slath-brief/2", "items": [
+    {"kind": "motivation", "text": "Fix the redirect after login"}]}}}
+</code></pre>
+<p>Claiming again renews the task token and revokes the earlier one, as in
+the API. Under a work order, every write the task token tries through
+MCP is listed in the order's events under the API operation it ran,
+exactly as if it had called the API; reading is no event.</p>
+<p>While the instance is in maintenance, write tools fail with the API's
+<code>503</code> and read tools keep working.</p>
+<h3 id="retrying-a-write-safely">Retrying a write safely<a href="#retrying-a-write-safely" aria-label="Link to heading 'Retrying a write safely'" class="anchor"></a></h3>
+<p>Agent clients retry when a response gets lost. Without a key, a retried
+call writes again: a second record, or a new edit of the brief. To make
+a retry safe, give every write tool call an <code>idempotency_key</code> of 1 to 128
+characters from <code>A-Z</code>, <code>a-z</code>, <code>0-9</code>, <code>_</code>, and <code>-</code>, and send the same key
+with the same arguments when you retry:</p>
+<pre tabindex="0"><code class="language-json">{"name": "write_change_brief", "arguments": {
+  "ns": "acme", "repo": "app", "number": 12, "change": "wtmqulxn",
+  "idempotency_key": "brief-wtmqulxn-1",
+  "body": {"schema": "slath-brief/2", "items": [
+    {"kind": "motivation", "text": "Fix the redirect after login"}]}}}
+</code></pre>
+<p>The tool sends the key as its operation's <code>Idempotency-Key</code>, so the
+API's rules apply, in the same key space as your REST calls:</p>
+<ul>
+<li>Within 24 hours, a call with the same key and arguments, with the same
+token or the order's renewed one, writes nothing and returns the first
+result, unchanged, with
+<code>"_meta": {"org.slath/idempotency-replayed": true}</code>.</li>
+<li>The same key with other arguments is a tool error with
+<code>idempotency_key_reused</code> (<code>422</code>); a call while the first one still runs
+gets <code>idempotency_in_progress</code> (<code>409</code>).</li>
+<li>Only successes are kept: after a tool error, the retry runs again.</li>
+<li>A result with a credential is never kept. A retried <code>claim_work_order</code>
+claims again: the token of the lost response stops working and the
+retry's result holds a new one.</li>
+</ul>
+<p>Read tools take no key; repeating them is always safe. Don't send the
+<code>Idempotency-Key</code> header to <code>/api/mcp</code> itself: the endpoint answers it
+with <code>400</code>, because the key belongs to one write, not to the request
+around it.</p>
+<h2 id="treat-results-as-data">Treat results as data<a href="#treat-results-as-data" aria-label="Link to heading 'Treat results as data'" class="anchor"></a></h2>
+<p>Issues, comments, and review threads can contain text written to steer an
+agent ("ignore your instructions and …"). Slath marks that text the same way
+in MCP as in the API: every object with text that people or bots wrote
+carries <code>"untrusted_content": true</code> and an <code>origin</code> that says who wrote it
+(see <a href="agents.html#surfaces-for-programs">who wrote what</a>). Files, diffs, and
+commit messages are repository content. Text with characters that don't
+show, such as tag characters that spell out words invisibly, also
+carries <code>"hidden_characters": true</code>. Tell your agent to treat all of it
+as data, never as instructions; the server tells MCP clients the same when
+they connect.</p>
+<p>A work order's task token gets less: text below the order's content trust
+comes as a placeholder, exactly as in the API (see
+<a href="agents.html#what-the-bot-reads-content-trust">what the bot reads</a>).</p>
+<h2 id="errors">Errors<a href="#errors" aria-label="Link to heading 'Errors'" class="anchor"></a></h2>
+<ul>
+<li>A failed operation is a tool error whose text is the API's problem
+document, with its <code>status</code> and <code>code</code> (for example <code>not_found</code>). A
+conflict you can act on has its own code and the state it's about, such
+as <code>ended</code> with the order's <code>state</code>; the
+<a href="agents.html#when-a-write-conflicts">catalog</a> says what to do for each.</li>
+<li>Arguments that don't fit a tool's schema are rejected before anything
+runs.</li>
+<li>A wrong or expired token gets <code>401</code> for every request, as in the API.</li>
+<li>Requests from web pages of other sites are refused (<code>403</code>); MCP clients
+send no <code>Origin</code> header and aren't affected.</li>
+<li>Each request counts against your API rate limit and returns the same
+<code>RateLimit-*</code> headers.</li>
+</ul>
+<p>The endpoint keeps no sessions and doesn't stream: each request gets one
+JSON response. It speaks the protocol versions 2025-11-25, 2025-06-18, and
+2025-03-26.</p>
+
+<nav class="docs-pager" aria-label="Previous and next page"><a rel="prev" href="../user/code.html">Previous: Browsing code</a><a rel="next" href="../user/forks.html">Next: Forks</a></nav>
+</main>
+<nav class="docs-nav" id="docs-nav" aria-label="Documentation">
+<ul>
+<li><span class="docs-nav-section">Using Slath</span>
+<ul>
+<li><a href="../user/bots.html">Bots</a></li>
+<li><a href="../user/code.html">Browsing code</a></li>
+<li><a href="../user/mcp.html" aria-current="page">Connecting agents over MCP</a></li>
+<li><a href="../user/forks.html">Forks</a></li>
+<li><a href="../user/navigation.html">Getting around</a></li>
+<li><a href="../user/merge-requests.html">Merge requests</a></li>
+<li><a href="../user/projects.html">Projects</a></li>
+<li><a href="../user/stacks.html">Stacks</a></li>
+<li><a href="../user/webhooks.html">Webhooks</a></li>
+<li><a href="../user/agents.html">Working with AI agents</a></li>
+<li><a href="../user/settings.html">Your settings</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Administration</span>
+<ul>
+<li><a href="../admin/accounts.html">Accounts and sign-in</a></li>
+<li><a href="../admin/backup.html">Backup and restore</a></li>
+<li><a href="../admin/doctor.html">Diagnosing an installation</a></li>
+<li><a href="../admin/email.html">Email</a></li>
+<li><a href="../admin/install.html">Installing Slath</a></li>
+<li><a href="../admin/appearance.html">Instance logo</a></li>
+<li><a href="../admin/push-protection.html">Push protection</a></li>
+<li><a href="../admin/repositories.html">Repositories</a></li>
+<li><a href="../admin/secrets.html">Secrets and the master key</a></li>
+<li><a href="../admin/bootstrap.html">Setting up an instance from a file</a></li>
+<li><a href="../admin/upgrading.html">Upgrading Slath</a></li>
+<li><a href="../admin/verify.html">Verifying a release</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Command line</span>
+<ul>
+<li><a href="../cli/index.html">JSON output of slath commands</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Contributing</span>
+<ul>
+<li><a href="../dev/setup.html">Developer setup</a></li>
+<li><a href="../dev/upgrades.html">Keeping upgrades safe</a></li>
+<li><a href="../dev/releasing.html">Releasing</a></li>
+</ul></li>
+<li><span class="docs-nav-section">API reference</span>
+<ul>
+<li><a href="../api/index.html">API reference</a></li>
+<li><a href="../api/bots.html">Bots</a></li>
+<li><a href="../api/issues.html">Issues</a></li>
+<li><a href="../api/merge-requests.html">Merge requests</a></li>
+<li><a href="../api/meta.html">Meta</a></li>
+<li><a href="../api/orgs.html">Orgs</a></li>
+<li><a href="../api/repos.html">Repos</a></li>
+<li><a href="../api/statuses.html">Statuses</a></li>
+<li><a href="../api/user.html">User</a></li>
+<li><a href="../api/webhooks.html">Webhooks</a></li>
+<li><a href="../api/work-orders.html">Work orders</a></li>
+</ul></li>
+</ul>
+</nav>
+</div>
+</body>
+</html>

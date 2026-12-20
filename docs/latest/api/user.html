@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>User · Slath 0.3.0 documentation</title>
+<title>User · Slath 0.4.0 documentation</title>
 <link rel="stylesheet" href="../_theme/tokens.css">
 <link rel="stylesheet" href="../_theme/docs.css">
 <link rel="icon" type="image/svg+xml" href="../_theme/logo-light.svg" media="(prefers-color-scheme: light)">
@@ -18,7 +18,7 @@
 <header class="docs-header">
   <a class="docs-home" href="../index.html"><img class="docs-logo docs-logo-light" src="../_theme/logo-light.svg" alt="" width="24" height="24"><img class="docs-logo docs-logo-dark" src="../_theme/logo-dark.svg" alt="" width="24" height="24">Slath documentation</a>
   <a class="docs-contents-link" href="#docs-nav">Contents</a>
-  <p class="docs-version"><a href="../../versions.html" data-versions="../../versions.json" data-current="0.3.0">Version 0.3.0: other versions</a></p>
+  <p class="docs-version"><a href="../../versions.html" data-versions="../../versions.json" data-current="0.4.0">Version 0.4.0: other versions</a></p>
 </header>
 <div class="docs-layout">
 <main id="content" class="docs-content">
@@ -28,8 +28,8 @@
 <p>Your notifications, newest first; things you can no longer read are left out.</p>
 <p>Token scopes: <code>user:read</code>.</p>
 <div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
-<tr><td><code>all</code></td><td>path</td><td>yes</td></tr>
-<tr><td><code>page</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>all</code></td><td>query</td><td>no</td></tr>
+<tr><td><code>page</code></td><td>query</td><td>no</td></tr>
 </tbody></table></div>
 <dl class="api-responses">
 <dt><code>200</code></dt><dd></dd>
@@ -56,6 +56,22 @@
 <h2 id="current_user"><code>GET /api/v1/user</code></h2>
 <p>The authenticated user (`user:read`).</p>
 <p>Token scopes: <code>user:read</code>.</p>
+<dl class="api-responses">
+<dt><code>200</code></dt><dd></dd>
+<dt><code>401</code></dt><dd></dd>
+<dt><code>403</code></dt><dd></dd>
+</dl>
+</section>
+<section class="api-op" aria-labelledby="list_work_issues">
+<h2 id="list_work_issues"><code>GET /api/v1/user/issues</code></h2>
+<p>The open issues assigned to the caller across the repositories they
+read, most recently updated first (`user:read`, and `repo:read` for
+private and internal repositories).</p>
+<p>Token scopes: <code>user:read</code>.</p>
+<div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
+<tr><td><code>limit</code></td><td>query</td><td>no</td></tr>
+<tr><td><code>cursor</code></td><td>query</td><td>no</td></tr>
+</tbody></table></div>
 <dl class="api-responses">
 <dt><code>200</code></dt><dd></dd>
 <dt><code>401</code></dt><dd></dd>
@@ -96,6 +112,78 @@
 <dl class="api-responses">
 <dt><code>204</code></dt><dd></dd>
 <dt><code>401</code></dt><dd></dd>
+<dt><code>404</code></dt><dd></dd>
+</dl>
+</section>
+<section class="api-op" aria-labelledby="list_work_merge_requests">
+<h2 id="list_work_merge_requests"><code>GET /api/v1/user/merge-requests</code></h2>
+<p>The caller&#39;s open merge requests across the repositories they read,
+ready to merge first, then blocking, waiting, and not computed yet,
+each most recently updated first (`user:read`, and `repo:read` for
+private and internal repositories). A page may hold fewer items than
+`limit` where a token can&#39;t read a repository; follow `next_cursor`.</p>
+<p>Token scopes: <code>user:read</code>.</p>
+<div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
+<tr><td><code>role</code></td><td>query</td><td>no</td></tr>
+<tr><td><code>limit</code></td><td>query</td><td>no</td></tr>
+<tr><td><code>cursor</code></td><td>query</td><td>no</td></tr>
+</tbody></table></div>
+<dl class="api-responses">
+<dt><code>200</code></dt><dd></dd>
+<dt><code>401</code></dt><dd></dd>
+<dt><code>403</code></dt><dd></dd>
+<dt><code>422</code></dt><dd></dd>
+</dl>
+</section>
+<section class="api-op" aria-labelledby="list_starred">
+<h2 id="list_starred"><code>GET /api/v1/user/starred</code></h2>
+<p>The repositories the user starred and can still read, newest star
+first (`user:read`, and `repo:read` for private and internal ones).
+Stars are private: only their owner sees them. A
+page may hold fewer items than `limit` where repositories became
+invisible; follow `next_cursor` until it&#39;s null.</p>
+<p>Token scopes: <code>user:read</code>.</p>
+<div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
+<tr><td><code>limit</code></td><td>query</td><td>no</td></tr>
+<tr><td><code>cursor</code></td><td>query</td><td>no</td></tr>
+</tbody></table></div>
+<dl class="api-responses">
+<dt><code>200</code></dt><dd></dd>
+<dt><code>401</code></dt><dd></dd>
+<dt><code>403</code></dt><dd></dd>
+</dl>
+</section>
+<section class="api-op" aria-labelledby="star">
+<h2 id="star"><code>PUT /api/v1/user/starred/{ns}/{repo}</code></h2>
+<p>Stars a repository the user can read (`user:write`, and `repo:read`
+for a private or internal one); 404 for one they can&#39;t. Starring twice
+is fine.</p>
+<p>Token scopes: <code>user:write</code>.</p>
+<div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
+<tr><td><code>ns</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>repo</code></td><td>path</td><td>yes</td></tr>
+</tbody></table></div>
+<dl class="api-responses">
+<dt><code>204</code></dt><dd></dd>
+<dt><code>401</code></dt><dd></dd>
+<dt><code>403</code></dt><dd></dd>
+<dt><code>404</code></dt><dd></dd>
+</dl>
+</section>
+<section class="api-op" aria-labelledby="unstar">
+<h2 id="unstar"><code>DELETE /api/v1/user/starred/{ns}/{repo}</code></h2>
+<p>Unstars a repository the user can read (`user:write`, and `repo:read`
+for a private or internal one); 404 for one they can&#39;t. Unstarring one
+that isn&#39;t starred is fine.</p>
+<p>Token scopes: <code>user:write</code>.</p>
+<div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
+<tr><td><code>ns</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>repo</code></td><td>path</td><td>yes</td></tr>
+</tbody></table></div>
+<dl class="api-responses">
+<dt><code>204</code></dt><dd></dd>
+<dt><code>401</code></dt><dd></dd>
+<dt><code>403</code></dt><dd></dd>
 <dt><code>404</code></dt><dd></dd>
 </dl>
 </section>
@@ -140,12 +228,17 @@
 <ul>
 <li><span class="docs-nav-section">Using Slath</span>
 <ul>
-<li><a href="../user/settings.html">Appearance and time zone</a></li>
 <li><a href="../user/bots.html">Bots</a></li>
+<li><a href="../user/code.html">Browsing code</a></li>
+<li><a href="../user/mcp.html">Connecting agents over MCP</a></li>
 <li><a href="../user/forks.html">Forks</a></li>
+<li><a href="../user/navigation.html">Getting around</a></li>
 <li><a href="../user/merge-requests.html">Merge requests</a></li>
+<li><a href="../user/projects.html">Projects</a></li>
+<li><a href="../user/stacks.html">Stacks</a></li>
 <li><a href="../user/webhooks.html">Webhooks</a></li>
 <li><a href="../user/agents.html">Working with AI agents</a></li>
+<li><a href="../user/settings.html">Your settings</a></li>
 </ul></li>
 <li><span class="docs-nav-section">Administration</span>
 <ul>
@@ -184,6 +277,7 @@
 <li><a href="../api/statuses.html">Statuses</a></li>
 <li><a href="../api/user.html" aria-current="page">User</a></li>
 <li><a href="../api/webhooks.html">Webhooks</a></li>
+<li><a href="../api/work-orders.html">Work orders</a></li>
 </ul></li>
 </ul>
 </nav>

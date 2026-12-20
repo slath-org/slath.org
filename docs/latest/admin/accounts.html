@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Accounts and sign-in · Slath 0.3.0 documentation</title>
+<title>Accounts and sign-in · Slath 0.4.0 documentation</title>
 <link rel="stylesheet" href="../_theme/tokens.css">
 <link rel="stylesheet" href="../_theme/docs.css">
 <link rel="icon" type="image/svg+xml" href="../_theme/logo-light.svg" media="(prefers-color-scheme: light)">
@@ -18,7 +18,7 @@
 <header class="docs-header">
   <a class="docs-home" href="../index.html"><img class="docs-logo docs-logo-light" src="../_theme/logo-light.svg" alt="" width="24" height="24"><img class="docs-logo docs-logo-dark" src="../_theme/logo-dark.svg" alt="" width="24" height="24">Slath documentation</a>
   <a class="docs-contents-link" href="#docs-nav">Contents</a>
-  <p class="docs-version"><a href="../../versions.html" data-versions="../../versions.json" data-current="0.3.0">Version 0.3.0: other versions</a></p>
+  <p class="docs-version"><a href="../../versions.html" data-versions="../../versions.json" data-current="0.4.0">Version 0.4.0: other versions</a></p>
 </header>
 <div class="docs-layout">
 <main id="content" class="docs-content">
@@ -127,6 +127,18 @@ one, an administrator removes their second factors:</p>
 <p>This also signs the user out everywhere. It's recorded in the audit log, and
 the user gets an email. They then sign in with their password and set up
 two-factor authentication again.</p>
+<h3 id="forgotten-passwords">Forgotten passwords<a href="#forgotten-passwords" aria-label="Link to heading 'Forgotten passwords'" class="anchor"></a></h3>
+<p>Users reset a forgotten password themselves through the link on the sign-in
+page, which Slath emails to their primary address. Without email, or when
+they can't reach their address, an administrator sets a new one:</p>
+<pre tabindex="0"><code class="language-sh">slath admin reset-password --username alice
+</code></pre>
+<p>This prints a generated password once; pass <code>--password-stdin</code> to choose one
+instead (it must meet the usual rules: 12 characters or more, not the
+username or email address). The user is signed out everywhere, the reset is
+recorded in the audit log, and the user gets an email when email is on.
+Their second factors stay; remove those with <code>reset-mfa</code>. Bots don't have
+passwords and are refused.</p>
 <h3 id="email-addresses">Email addresses<a href="#email-addresses" aria-label="Link to heading 'Email addresses'" class="anchor"></a></h3>
 <p>An account can have several email addresses and chooses one of them as
 primary under <em>Settings → Email addresses</em>. Password resets and
@@ -142,6 +154,27 @@ none). This is recorded in the audit log. Bot accounts have no email
 addresses, and the command refuses them.</p>
 <pre tabindex="0"><code class="language-sh">slath admin add-email --username alice --email alice@work.example
 </code></pre>
+<h3 id="deleting-accounts">Deleting accounts<a href="#deleting-accounts" aria-label="Link to heading 'Deleting accounts'" class="anchor"></a></h3>
+<p>People delete their own account at the end of <em>Settings → Profile</em>
+(<strong>Delete account…</strong>, after confirming their password). Administrators
+delete a person's account from the command line:</p>
+<pre tabindex="0"><code class="language-sh">slath admin delete-user --username alice
+</code></pre>
+<p>Deletion is refused while the person owns a repository (transfer or
+delete it first) or is the only owner of an organization. Otherwise the
+account is anonymized at once: its profile, email addresses, password,
+second factors, passkeys, OpenID Connect links, sessions, tokens, and SSH
+keys are removed, and so are its organization and team memberships and
+repository grants. Comments, reviews, and records stay and show "a
+deleted user"; the username stays reserved, so nobody can take it over.</p>
+<p>What depended on the person ends with it: their bots are stopped (as by
+<strong>Stop bot</strong>, audited with the reason <code>owner_deleted</code>), the work orders
+they delegated end <code>stopped</code>, and their open merge requests need someone
+with write access to take responsibility before they can be marked ready
+or merged. The command lists those merge requests. Organization bots
+aren't affected. The same holds, for one repository, when a person loses
+write access to it. Deletion is audited as <code>user.delete</code>. Earlier backups
+keep the account as it was.</p>
 <h2 id="organizations-and-teams">Organizations and teams<a href="#organizations-and-teams" aria-label="Link to heading 'Organizations and teams'" class="anchor"></a></h2>
 <p>A user's role on a repository is the highest of everything that grants
 one: being a collaborator, being in a team with access, owning the
@@ -171,6 +204,7 @@ bot_token_max_days = 90       # the longest validity an owner can choose
 
 [limits]
 bot_requests_per_hour = 2000  # API requests per bot and hour
+bot_pushes_per_hour = 600     # pushes per bot and hour, HTTP and SSH together
 </code></pre>
 <p>To create a bot and a token on the server, for example while setting up an
 instance for agents:</p>
@@ -200,18 +234,23 @@ keys and their pushes are refused; nothing is revoked, and
 <code>slath admin bot unfreeze</code> restores access. <code>--org ORG</code> freezes only an
 organization's bots, as its owners can through the API.</p>
 
-<nav class="docs-pager" aria-label="Previous and next page"><a rel="prev" href="../user/agents.html">Previous: Working with AI agents</a><a rel="next" href="../admin/backup.html">Next: Backup and restore</a></nav>
+<nav class="docs-pager" aria-label="Previous and next page"><a rel="prev" href="../user/settings.html">Previous: Your settings</a><a rel="next" href="../admin/backup.html">Next: Backup and restore</a></nav>
 </main>
 <nav class="docs-nav" id="docs-nav" aria-label="Documentation">
 <ul>
 <li><span class="docs-nav-section">Using Slath</span>
 <ul>
-<li><a href="../user/settings.html">Appearance and time zone</a></li>
 <li><a href="../user/bots.html">Bots</a></li>
+<li><a href="../user/code.html">Browsing code</a></li>
+<li><a href="../user/mcp.html">Connecting agents over MCP</a></li>
 <li><a href="../user/forks.html">Forks</a></li>
+<li><a href="../user/navigation.html">Getting around</a></li>
 <li><a href="../user/merge-requests.html">Merge requests</a></li>
+<li><a href="../user/projects.html">Projects</a></li>
+<li><a href="../user/stacks.html">Stacks</a></li>
 <li><a href="../user/webhooks.html">Webhooks</a></li>
 <li><a href="../user/agents.html">Working with AI agents</a></li>
+<li><a href="../user/settings.html">Your settings</a></li>
 </ul></li>
 <li><span class="docs-nav-section">Administration</span>
 <ul>
@@ -250,6 +289,7 @@ organization's bots, as its owners can through the API.</p>
 <li><a href="../api/statuses.html">Statuses</a></li>
 <li><a href="../api/user.html">User</a></li>
 <li><a href="../api/webhooks.html">Webhooks</a></li>
+<li><a href="../api/work-orders.html">Work orders</a></li>
 </ul></li>
 </ul>
 </nav>

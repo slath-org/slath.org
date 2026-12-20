@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Repos · Slath 0.3.0 documentation</title>
+<title>Repos · Slath 0.4.0 documentation</title>
 <link rel="stylesheet" href="../_theme/tokens.css">
 <link rel="stylesheet" href="../_theme/docs.css">
 <link rel="icon" type="image/svg+xml" href="../_theme/logo-light.svg" media="(prefers-color-scheme: light)">
@@ -18,7 +18,7 @@
 <header class="docs-header">
   <a class="docs-home" href="../index.html"><img class="docs-logo docs-logo-light" src="../_theme/logo-light.svg" alt="" width="24" height="24"><img class="docs-logo docs-logo-dark" src="../_theme/logo-dark.svg" alt="" width="24" height="24">Slath documentation</a>
   <a class="docs-contents-link" href="#docs-nav">Contents</a>
-  <p class="docs-version"><a href="../../versions.html" data-versions="../../versions.json" data-current="0.3.0">Version 0.3.0: other versions</a></p>
+  <p class="docs-version"><a href="../../versions.html" data-versions="../../versions.json" data-current="0.4.0">Version 0.4.0: other versions</a></p>
 </header>
 <div class="docs-layout">
 <main id="content" class="docs-content">
@@ -210,6 +210,7 @@ can be restored by a site administrator for a few days.</p>
 </section>
 <section class="api-op" aria-labelledby="get_commit">
 <h2 id="get_commit"><code>GET /api/v1/repos/{ns}/{repo}/commits/{oid}</code></h2>
+<p>A commit with the files it changes (compared with its first parent).</p>
 <p>Token scopes: <code>repo:read</code>.</p>
 <div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
 <tr><td><code>ns</code></td><td>path</td><td>yes</td></tr>
@@ -223,8 +224,7 @@ can be restored by a site administrator for a few days.</p>
 </section>
 <section class="api-op" aria-labelledby="get_commit_diff">
 <h2 id="get_commit_diff"><code>GET /api/v1/repos/{ns}/{repo}/commits/{oid}/diff</code></h2>
-<p>A commit with the files it changes (compared with its first parent).
-A commit&#39;s diff against its first parent, as plain text (`git diff`).</p>
+<p>A commit&#39;s diff against its first parent, as plain text (`git diff`).</p>
 <p>Token scopes: <code>repo:read</code>.</p>
 <div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
 <tr><td><code>ns</code></td><td>path</td><td>yes</td></tr>
@@ -250,6 +250,97 @@ A commit&#39;s diff against its first parent, as plain text (`git diff`).</p>
 <dt><code>200</code></dt><dd></dd>
 <dt><code>404</code></dt><dd></dd>
 <dt><code>413</code></dt><dd></dd>
+</dl>
+</section>
+<section class="api-op" aria-labelledby="list_records">
+<h2 id="list_records"><code>GET /api/v1/repos/{ns}/{repo}/context-records</code></h2>
+<p>Records you may see, newest first, without their payloads; deleted
+ones as tombstones.</p>
+<p>Token scopes: <code>repo:read</code>.</p>
+<div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
+<tr><td><code>ns</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>repo</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>merge_request</code></td><td>query</td><td>no</td></tr>
+<tr><td><code>change</code></td><td>query</td><td>no</td></tr>
+<tr><td><code>unlinked</code></td><td>query</td><td>no</td></tr>
+<tr><td><code>limit</code></td><td>query</td><td>no</td></tr>
+<tr><td><code>cursor</code></td><td>query</td><td>no</td></tr>
+</tbody></table></div>
+<dl class="api-responses">
+<dt><code>200</code></dt><dd></dd>
+<dt><code>404</code></dt><dd></dd>
+<dt><code>422</code></dt><dd></dd>
+</dl>
+</section>
+<section class="api-op" aria-labelledby="create_record">
+<h2 id="create_record"><code>POST /api/v1/repos/{ns}/{repo}/context-records</code></h2>
+<p>Uploads a record in the `slath-context/1` schema (push permission).
+Secrets are refused with each finding&#39;s JSON pointer and line, and
+nothing of the request is kept.</p>
+<p>Token scopes: <code>repo:write</code>.</p>
+<div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
+<tr><td><code>ns</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>repo</code></td><td>path</td><td>yes</td></tr>
+</tbody></table></div>
+<dl class="api-responses">
+<dt><code>201</code></dt><dd></dd>
+<dt><code>401</code></dt><dd></dd>
+<dt><code>403</code></dt><dd></dd>
+<dt><code>404</code></dt><dd></dd>
+<dt><code>422</code></dt><dd></dd>
+</dl>
+</section>
+<section class="api-op" aria-labelledby="import_entire">
+<h2 id="import_entire"><code>POST /api/v1/repos/{ns}/{repo}/context-records/import/entire</code></h2>
+<p>Imports one session of an Entire CLI checkpoint (experimental; the
+repository&#39;s `context_entire_import` must be on, 404 otherwise): its
+`metadata.json` as `session`, and optionally its `transcript.jsonl` as
+`transcript` and its `prompt.txt` as `prompt`, as text. It becomes a
+record like an upload, with the same checks.</p>
+<p>Token scopes: <code>repo:write</code>.</p>
+<div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
+<tr><td><code>ns</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>repo</code></td><td>path</td><td>yes</td></tr>
+</tbody></table></div>
+<dl class="api-responses">
+<dt><code>201</code></dt><dd></dd>
+<dt><code>401</code></dt><dd></dd>
+<dt><code>403</code></dt><dd></dd>
+<dt><code>404</code></dt><dd></dd>
+<dt><code>422</code></dt><dd></dd>
+</dl>
+</section>
+<section class="api-op" aria-labelledby="get_record">
+<h2 id="get_record"><code>GET /api/v1/repos/{ns}/{repo}/context-records/{id}</code></h2>
+<p>One record with its summary and, at the `full` detail level, its
+transcript; a deleted one as its tombstone.</p>
+<p>Token scopes: <code>repo:read</code>.</p>
+<div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
+<tr><td><code>ns</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>repo</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>id</code></td><td>path</td><td>yes</td></tr>
+</tbody></table></div>
+<dl class="api-responses">
+<dt><code>200</code></dt><dd></dd>
+<dt><code>404</code></dt><dd></dd>
+</dl>
+</section>
+<section class="api-op" aria-labelledby="delete_record">
+<h2 id="delete_record"><code>DELETE /api/v1/repos/{ns}/{repo}/context-records/{id}</code></h2>
+<p>Deletes a record at once (the person who asked, the bot&#39;s owner, or a
+repository admin), leaving a tombstone without its content. Backups
+taken earlier keep it until they expire.</p>
+<p>Token scopes: <code>repo:write</code>.</p>
+<div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
+<tr><td><code>ns</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>repo</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>id</code></td><td>path</td><td>yes</td></tr>
+</tbody></table></div>
+<dl class="api-responses">
+<dt><code>204</code></dt><dd></dd>
+<dt><code>401</code></dt><dd></dd>
+<dt><code>403</code></dt><dd></dd>
+<dt><code>404</code></dt><dd></dd>
 </dl>
 </section>
 <section class="api-op" aria-labelledby="get_fork">
@@ -298,6 +389,22 @@ wasn&#39;t imported).</p>
 <dt><code>404</code></dt><dd></dd>
 </dl>
 </section>
+<section class="api-op" aria-labelledby="get_instructions">
+<h2 id="get_instructions"><code>GET /api/v1/repos/{ns}/{repo}/instructions</code></h2>
+<p>The agent instruction files on a branch&#39;s head (the default branch&#39;s
+when `branch` is left out). A work order&#39;s task token reading them is
+recorded in the order&#39;s events.</p>
+<p>Token scopes: <code>repo:read</code>.</p>
+<div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
+<tr><td><code>ns</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>repo</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>branch</code></td><td>query</td><td>no</td></tr>
+</tbody></table></div>
+<dl class="api-responses">
+<dt><code>200</code></dt><dd></dd>
+<dt><code>404</code></dt><dd></dd>
+</dl>
+</section>
 <section class="api-op" aria-labelledby="list_deploy_keys">
 <h2 id="list_deploy_keys"><code>GET /api/v1/repos/{ns}/{repo}/keys</code></h2>
 <p>The repository&#39;s deploy keys (admins).</p>
@@ -340,6 +447,119 @@ wasn&#39;t imported).</p>
 <dl class="api-responses">
 <dt><code>204</code></dt><dd></dd>
 <dt><code>401</code></dt><dd></dd>
+<dt><code>404</code></dt><dd></dd>
+</dl>
+</section>
+<section class="api-op" aria-labelledby="get_owners">
+<h2 id="get_owners"><code>GET /api/v1/repos/{ns}/{repo}/owners</code></h2>
+<p>The owner files of the default branch: their errors and warnings,
+unowned folders, stale owners, and suggestions from review history.</p>
+<p>Token scopes: <code>repo:read</code>.</p>
+<div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
+<tr><td><code>ns</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>repo</code></td><td>path</td><td>yes</td></tr>
+</tbody></table></div>
+<dl class="api-responses">
+<dt><code>200</code></dt><dd></dd>
+<dt><code>404</code></dt><dd></dd>
+</dl>
+</section>
+<section class="api-op" aria-labelledby="propose_owners">
+<h2 id="propose_owners"><code>POST /api/v1/repos/{ns}/{repo}/owners/from-codeowners</code></h2>
+<p>Converts the default branch&#39;s `CODEOWNERS` into owner files and opens
+a merge request with them and a report of what doesn&#39;t convert
+exactly (people with write access, not bots). 404 without a
+`CODEOWNERS` file.</p>
+<p>Token scopes: <code>repo:write</code>, <code>mrs:write</code>.</p>
+<div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
+<tr><td><code>ns</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>repo</code></td><td>path</td><td>yes</td></tr>
+</tbody></table></div>
+<dl class="api-responses">
+<dt><code>201</code></dt><dd></dd>
+<dt><code>401</code></dt><dd></dd>
+<dt><code>403</code></dt><dd></dd>
+<dt><code>404</code></dt><dd></dd>
+<dt><code>422</code></dt><dd></dd>
+</dl>
+</section>
+<section class="api-op" aria-labelledby="get_path_classes">
+<h2 id="get_path_classes"><code>GET /api/v1/repos/{ns}/{repo}/path-classes</code></h2>
+<p>The repository&#39;s path classes as its default branch defines them, with
+the errors of `.slath/paths.toml` and the classes its tree suggests.</p>
+<p>Token scopes: <code>repo:read</code>.</p>
+<div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
+<tr><td><code>ns</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>repo</code></td><td>path</td><td>yes</td></tr>
+</tbody></table></div>
+<dl class="api-responses">
+<dt><code>200</code></dt><dd></dd>
+<dt><code>404</code></dt><dd></dd>
+</dl>
+</section>
+<section class="api-op" aria-labelledby="list_projects">
+<h2 id="list_projects"><code>GET /api/v1/repos/{ns}/{repo}/projects</code></h2>
+<p>The repository&#39;s projects as its default branch defines them, with the
+errors and notices of `.slath/projects.toml` and the workspace
+manifests.</p>
+<p>Token scopes: <code>repo:read</code>.</p>
+<div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
+<tr><td><code>ns</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>repo</code></td><td>path</td><td>yes</td></tr>
+</tbody></table></div>
+<dl class="api-responses">
+<dt><code>200</code></dt><dd></dd>
+<dt><code>404</code></dt><dd></dd>
+</dl>
+</section>
+<section class="api-op" aria-labelledby="get_project">
+<h2 id="get_project"><code>GET /api/v1/repos/{ns}/{repo}/projects/{name}</code></h2>
+<p>One project of the repository; 404 for a name that isn&#39;t a project on
+the default branch now.</p>
+<p>Token scopes: <code>repo:read</code>.</p>
+<div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
+<tr><td><code>ns</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>repo</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>name</code></td><td>path</td><td>yes</td></tr>
+</tbody></table></div>
+<dl class="api-responses">
+<dt><code>200</code></dt><dd></dd>
+<dt><code>404</code></dt><dd></dd>
+</dl>
+</section>
+<section class="api-op" aria-labelledby="watch_project">
+<h2 id="watch_project"><code>PUT /api/v1/repos/{ns}/{repo}/projects/{name}/subscription</code></h2>
+<p>Watches a project: the caller then hears of merge requests touching it
+and issues naming it, as watchers of the repository do. 404 for a name
+that isn&#39;t a project now.</p>
+<p>Token scopes: <code>user:write</code>.</p>
+<div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
+<tr><td><code>ns</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>repo</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>name</code></td><td>path</td><td>yes</td></tr>
+</tbody></table></div>
+<p>Body: <code>ProjectSubscriptionBody</code></p>
+<dl class="api-responses">
+<dt><code>204</code></dt><dd></dd>
+<dt><code>401</code></dt><dd></dd>
+<dt><code>403</code></dt><dd></dd>
+<dt><code>404</code></dt><dd></dd>
+<dt><code>422</code></dt><dd></dd>
+</dl>
+</section>
+<section class="api-op" aria-labelledby="unwatch_project">
+<h2 id="unwatch_project"><code>DELETE /api/v1/repos/{ns}/{repo}/projects/{name}/subscription</code></h2>
+<p>Stops watching a project, also one that went away.</p>
+<p>Token scopes: <code>user:write</code>.</p>
+<div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
+<tr><td><code>ns</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>repo</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>name</code></td><td>path</td><td>yes</td></tr>
+</tbody></table></div>
+<dl class="api-responses">
+<dt><code>204</code></dt><dd></dd>
+<dt><code>401</code></dt><dd></dd>
+<dt><code>403</code></dt><dd></dd>
 <dt><code>404</code></dt><dd></dd>
 </dl>
 </section>
@@ -443,6 +663,54 @@ fork applies.</p>
 <dt><code>422</code></dt><dd></dd>
 </dl>
 </section>
+<section class="api-op" aria-labelledby="list_tag_rules">
+<h2 id="list_tag_rules"><code>GET /api/v1/repos/{ns}/{repo}/tag-rules</code></h2>
+<p>A repository&#39;s tag rules (admins).</p>
+<p>Token scopes: <code>repo:write</code>.</p>
+<div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
+<tr><td><code>ns</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>repo</code></td><td>path</td><td>yes</td></tr>
+</tbody></table></div>
+<dl class="api-responses">
+<dt><code>200</code></dt><dd></dd>
+<dt><code>401</code></dt><dd></dd>
+<dt><code>403</code></dt><dd></dd>
+<dt><code>404</code></dt><dd></dd>
+</dl>
+</section>
+<section class="api-op" aria-labelledby="post_tag_rule">
+<h2 id="post_tag_rule"><code>POST /api/v1/repos/{ns}/{repo}/tag-rules</code></h2>
+<p>Creates a tag rule, or replaces the rule for its pattern (admins).</p>
+<p>Token scopes: <code>repo:write</code>.</p>
+<div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
+<tr><td><code>ns</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>repo</code></td><td>path</td><td>yes</td></tr>
+</tbody></table></div>
+<p>Body: <code>PostTagRule</code></p>
+<dl class="api-responses">
+<dt><code>200</code></dt><dd></dd>
+<dt><code>401</code></dt><dd></dd>
+<dt><code>403</code></dt><dd></dd>
+<dt><code>404</code></dt><dd></dd>
+<dt><code>422</code></dt><dd></dd>
+</dl>
+</section>
+<section class="api-op" aria-labelledby="delete_tag_rule">
+<h2 id="delete_tag_rule"><code>DELETE /api/v1/repos/{ns}/{repo}/tag-rules/{id}</code></h2>
+<p>Removes a tag rule (admins).</p>
+<p>Token scopes: <code>repo:write</code>.</p>
+<div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
+<tr><td><code>ns</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>repo</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>id</code></td><td>path</td><td>yes</td></tr>
+</tbody></table></div>
+<dl class="api-responses">
+<dt><code>204</code></dt><dd></dd>
+<dt><code>401</code></dt><dd></dd>
+<dt><code>403</code></dt><dd></dd>
+<dt><code>404</code></dt><dd></dd>
+</dl>
+</section>
 <section class="api-op" aria-labelledby="list_tags">
 <h2 id="list_tags"><code>GET /api/v1/repos/{ns}/{repo}/tags</code></h2>
 <p>Tags, newest first.</p>
@@ -452,10 +720,13 @@ fork applies.</p>
 <tr><td><code>repo</code></td><td>path</td><td>yes</td></tr>
 <tr><td><code>limit</code></td><td>query</td><td>no</td></tr>
 <tr><td><code>cursor</code></td><td>query</td><td>no</td></tr>
+<tr><td><code>prefix</code></td><td>query</td><td>no</td></tr>
+<tr><td><code>project</code></td><td>query</td><td>no</td></tr>
 </tbody></table></div>
 <dl class="api-responses">
 <dt><code>200</code></dt><dd></dd>
 <dt><code>404</code></dt><dd></dd>
+<dt><code>422</code></dt><dd></dd>
 </dl>
 </section>
 <section class="api-op" aria-labelledby="get_tree">
@@ -478,7 +749,7 @@ fork applies.</p>
 <p>Repositories you can see whose name or description contains the query.</p>
 <p>Token scopes: <code>repo:read</code>.</p>
 <div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
-<tr><td><code>q</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>q</code></td><td>query</td><td>no</td></tr>
 <tr><td><code>limit</code></td><td>query</td><td>no</td></tr>
 <tr><td><code>cursor</code></td><td>query</td><td>no</td></tr>
 </tbody></table></div>
@@ -494,12 +765,17 @@ fork applies.</p>
 <ul>
 <li><span class="docs-nav-section">Using Slath</span>
 <ul>
-<li><a href="../user/settings.html">Appearance and time zone</a></li>
 <li><a href="../user/bots.html">Bots</a></li>
+<li><a href="../user/code.html">Browsing code</a></li>
+<li><a href="../user/mcp.html">Connecting agents over MCP</a></li>
 <li><a href="../user/forks.html">Forks</a></li>
+<li><a href="../user/navigation.html">Getting around</a></li>
 <li><a href="../user/merge-requests.html">Merge requests</a></li>
+<li><a href="../user/projects.html">Projects</a></li>
+<li><a href="../user/stacks.html">Stacks</a></li>
 <li><a href="../user/webhooks.html">Webhooks</a></li>
 <li><a href="../user/agents.html">Working with AI agents</a></li>
+<li><a href="../user/settings.html">Your settings</a></li>
 </ul></li>
 <li><span class="docs-nav-section">Administration</span>
 <ul>
@@ -538,6 +814,7 @@ fork applies.</p>
 <li><a href="../api/statuses.html">Statuses</a></li>
 <li><a href="../api/user.html">User</a></li>
 <li><a href="../api/webhooks.html">Webhooks</a></li>
+<li><a href="../api/work-orders.html">Work orders</a></li>
 </ul></li>
 </ul>
 </nav>

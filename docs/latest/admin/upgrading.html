@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Upgrading Slath · Slath 0.3.0 documentation</title>
+<title>Upgrading Slath · Slath 0.4.0 documentation</title>
 <link rel="stylesheet" href="../_theme/tokens.css">
 <link rel="stylesheet" href="../_theme/docs.css">
 <link rel="icon" type="image/svg+xml" href="../_theme/logo-light.svg" media="(prefers-color-scheme: light)">
@@ -18,7 +18,7 @@
 <header class="docs-header">
   <a class="docs-home" href="../index.html"><img class="docs-logo docs-logo-light" src="../_theme/logo-light.svg" alt="" width="24" height="24"><img class="docs-logo docs-logo-dark" src="../_theme/logo-dark.svg" alt="" width="24" height="24">Slath documentation</a>
   <a class="docs-contents-link" href="#docs-nav">Contents</a>
-  <p class="docs-version"><a href="../../versions.html" data-versions="../../versions.json" data-current="0.3.0">Version 0.3.0: other versions</a></p>
+  <p class="docs-version"><a href="../../versions.html" data-versions="../../versions.json" data-current="0.4.0">Version 0.4.0: other versions</a></p>
 </header>
 <div class="docs-layout">
 <main id="content" class="docs-content">
@@ -156,6 +156,105 @@ and logs a warning, and <code>slath config check</code> lists it. To update the 
 saves the previous file as <code>slath.toml.bak</code>. Running it again changes
 nothing. Keys set through <code>SLATH__…</code> environment variables are mapped the
 same way, but you have to rename those yourself.</p>
+<h2 id="changes-that-may-need-you">Changes that may need you<a href="#changes-that-may-need-you" aria-label="Link to heading 'Changes that may need you'" class="anchor"></a></h2>
+<h3 id="040">0.4.0<a href="#040" aria-label="Link to heading '0.4.0'" class="anchor"></a></h3>
+<ul>
+<li><strong>Git 2.56.1 or newer.</strong> Before 1.0, Slath requires the newest stable
+Git release, and <code>slath serve</code> refuses to start with an older one. The
+container image brings its own. On other installations, update Git
+first; <code>slath upgrade --check</code> reports the version it finds.</li>
+<li><strong>Bots of an organization with one owner count as that owner's.</strong> A
+required check's statuses never count when the merge request's author
+or one of their bots reported them. Until 0.4.0, a bot of an
+organization didn't count as its owner's, even when that person was the
+organization's only owner. Now it does, so such checks stop counting on
+that owner's own merge requests. If a repository relied on it, turn on
+<strong>Only one maintainer: their own review counts</strong> in its branch
+protection rule and name the bot as the check's reporter (<code>ci by acme-ci</code>), or give the organization a second owner. <code>slath upgrade --check</code> lists this step.</li>
+<li><strong>Approvals by the person who answers for a bot's work stop counting.</strong>
+Every merge request now has an accountable person: its author, the
+person who delegated its work order, or its bot's owner. Their approval
+no longer counts for it, as the author's never did. Where someone
+approved their own bot's merge requests to meet required approvals, ask
+someone else to approve them, or, if only one person has write access,
+turn on <strong>Only one maintainer: their own review counts</strong>. Open merge
+requests of an organization's bot need someone with write access to
+choose <strong>Take responsibility</strong> before they can be marked as ready or
+merged. <code>slath upgrade --check</code> lists this step.</li>
+<li><strong>Bots have a push limit.</strong> A bot may push at most 600 times per hour,
+over HTTP and SSH together; a push over that is refused and says when
+to try again. People's pushes aren't limited. If one of your bots
+pushes more often, for example a fleet of agents behind one bot
+account, raise <code>[limits] bot_pushes_per_hour</code> before upgrading.
+<code>slath upgrade --check</code> lists this step.</li>
+<li><strong>AI involvement is known from the next push on.</strong> The merge request
+list's <strong>AI observed</strong> and <strong>AI claimed</strong> views, and the API's
+<code>observed</code> and <code>claimed</code> filters, need a revision pushed after the
+upgrade; open merge requests appear in them after their next push.
+Commits that came in earlier still show the bot that pushed them, but
+not the work order. Nothing to do.</li>
+<li><strong>Attached images lose their metadata.</strong> Images attached from now on
+are stored without EXIF, XMP, comments, and other metadata, and that
+metadata is scanned with push protection's rules first: where push
+protection blocks, an image whose metadata holds a secret is refused.
+Images attached earlier keep their metadata. Images over 40 million
+pixels, counting all frames of an animation together, are refused;
+raise <code>[limits] image_max_pixels</code> if people attach larger ones. <code>slath upgrade --check</code> lists this step.</li>
+<li><strong>Rules on facts apply to what couldn't be checked.</strong> A branch
+protection rule that asks a person to approve facts (dependencies,
+deleted tests, secrets, …) now also applies when a limit kept Slath
+from checking that fact: a diff over 64 MiB, more added text than
+<code>[limits] secret_scan_push_max_bytes</code>, or more commits than
+<code>[limits] review_max_commits</code> (for sign-offs by bots). Large open merge
+requests into such branches may need a person's approval they didn't
+need before. <code>slath upgrade --check</code> lists this step.</li>
+<li><strong>Bazel files are dependency files.</strong> <code>MODULE.bazel</code>,
+<code>MODULE.bazel.lock</code>, <code>WORKSPACE</code>, <code>WORKSPACE.bazel</code>, and
+<code>WORKSPACE.bzlmod</code>, in any folder, now appear in the Dependencies fact
+and the built-in path class <code>dependencies</code>, so branch protection rules
+on either now also apply to changes of these files. <code>slath upgrade --check</code> lists this step.</li>
+<li><strong>Repository maintenance changes strategy.</strong> In place of <code>git gc</code>,
+maintenance now merges packs step by step, keeps a multi-pack index
+with a bitmap and a commit-graph with changed-path Bloom filters, and
+repacks everything every 30 days (<code>[maintenance] deep_repack_days</code>).
+Each repository's 30 days start with its first run after the upgrade,
+so full repacks don't all happen at once. Unreachable objects can now
+stay up to <code>deep_repack_days</code> plus two weeks, instead of two weeks.
+The time limit of one run is <code>[limits] repo_maintenance_timeout</code>
+(1 hour, as before). <code>slath doctor</code> reports repositories whose
+maintenance needs a look (<code>repo.health</code>). Nothing to do.</li>
+<li><strong>Partial clones with <code>sparse:oid</code> filters are refused.</strong> They make the
+server read a file the client names as a sparse-checkout definition.
+<code>blob:none</code>, <code>blob:limit</code>, and <code>tree:0</code> keep working, and so does
+<code>git sparse-checkout</code> on a blobless clone. The background migration
+<code>repo_config_v2</code> updates the configuration of existing repositories.
+Nothing to do.</li>
+<li><strong>Merge requests are filtered by project after a background
+migration.</strong> Each revision now records the folders it changes, so lists
+can filter by <a href="../user/projects.html">project</a>. The background migration
+<code>mr_revision_dirs</code> records them for older revisions; until it finishes,
+a project filter may miss older merge requests, and the list says so.
+Workspace repositories (Cargo, pnpm, uv, Go) get projects without
+setup; nothing else changes for them. Nothing to do.</li>
+<li><strong>API conflicts have their own codes.</strong> A <code>409</code> that an agent or
+script can act on now names what happened in its <code>code</code>, such as
+<code>head_moved</code>, <code>not_open</code>, <code>merge_conflicts</code>, <code>not_mergeable</code>, <code>ended</code>,
+or <code>version</code>, instead of <code>conflict</code>, and carries the state it's about
+(<a href="../user/agents.html#when-a-write-conflicts">When a write conflicts</a>).
+If a script of yours checks for <code>conflict</code>, check the status <code>409</code> or
+the new codes instead.</li>
+<li><strong>MCP takes idempotency keys as an argument.</strong> <code>/api/mcp</code> answers
+<code>400</code> to a request with an <code>Idempotency-Key</code> header; write tools take
+the key as their <code>idempotency_key</code> argument instead
+(<a href="../user/mcp.html#retrying-a-write-safely">Retrying a write safely</a>).
+Clients that sent the header need that change.</li>
+<li><strong>Some request bodies refuse unknown members.</strong> Opening a merge request
+(<code>POST …/merge-requests</code>), updating one (<code>PATCH …/merge-requests/&lt;n&gt;</code>),
+and disclosing AI involvement (<code>POST …/merge-requests/&lt;n&gt;/disclosure</code>)
+answer <code>422</code> naming a member they don't know, instead of ignoring it,
+so a misspelled field no longer goes unnoticed. Scripts that send extra
+members to these three need to leave them out.</li>
+</ul>
 <h2 id="coming-from-a-preview">Coming from a preview<a href="#coming-from-a-preview" aria-label="Link to heading 'Coming from a preview'" class="anchor"></a></h2>
 <p>The 0.1 and 0.2 releases were previews. Their databases can't be upgraded:
 <code>slath upgrade</code>, <code>slath migrate</code>, <code>slath serve</code>, and <code>slath backup restore</code>
@@ -178,12 +277,17 @@ Users add their SSH keys again.</li>
 <ul>
 <li><span class="docs-nav-section">Using Slath</span>
 <ul>
-<li><a href="../user/settings.html">Appearance and time zone</a></li>
 <li><a href="../user/bots.html">Bots</a></li>
+<li><a href="../user/code.html">Browsing code</a></li>
+<li><a href="../user/mcp.html">Connecting agents over MCP</a></li>
 <li><a href="../user/forks.html">Forks</a></li>
+<li><a href="../user/navigation.html">Getting around</a></li>
 <li><a href="../user/merge-requests.html">Merge requests</a></li>
+<li><a href="../user/projects.html">Projects</a></li>
+<li><a href="../user/stacks.html">Stacks</a></li>
 <li><a href="../user/webhooks.html">Webhooks</a></li>
 <li><a href="../user/agents.html">Working with AI agents</a></li>
+<li><a href="../user/settings.html">Your settings</a></li>
 </ul></li>
 <li><span class="docs-nav-section">Administration</span>
 <ul>
@@ -222,6 +326,7 @@ Users add their SSH keys again.</li>
 <li><a href="../api/statuses.html">Statuses</a></li>
 <li><a href="../api/user.html">User</a></li>
 <li><a href="../api/webhooks.html">Webhooks</a></li>
+<li><a href="../api/work-orders.html">Work orders</a></li>
 </ul></li>
 </ul>
 </nav>

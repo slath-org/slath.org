@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Bots · Slath 0.3.0 documentation</title>
+<title>Bots · Slath 0.4.0 documentation</title>
 <link rel="stylesheet" href="../_theme/tokens.css">
 <link rel="stylesheet" href="../_theme/docs.css">
 <link rel="icon" type="image/svg+xml" href="../_theme/logo-light.svg" media="(prefers-color-scheme: light)">
@@ -18,7 +18,7 @@
 <header class="docs-header">
   <a class="docs-home" href="../index.html"><img class="docs-logo docs-logo-light" src="../_theme/logo-light.svg" alt="" width="24" height="24"><img class="docs-logo docs-logo-dark" src="../_theme/logo-dark.svg" alt="" width="24" height="24">Slath documentation</a>
   <a class="docs-contents-link" href="#docs-nav">Contents</a>
-  <p class="docs-version"><a href="../../versions.html" data-versions="../../versions.json" data-current="0.3.0">Version 0.3.0: other versions</a></p>
+  <p class="docs-version"><a href="../../versions.html" data-versions="../../versions.json" data-current="0.4.0">Version 0.4.0: other versions</a></p>
 </header>
 <div class="docs-layout">
 <main id="content" class="docs-content">
@@ -60,8 +60,10 @@ personal access tokens, with stricter rules:</p>
 <li><strong>Restricted to repositories.</strong> Each token names 1 to 50 repositories,
 and works for nothing else. Name only repositories the bot needs.</li>
 <li><strong>Limited scopes.</strong> <code>repo:read</code>, <code>repo:write</code>, <code>issues:write</code>,
-<code>mrs:write</code>, <code>statuses:write</code>, and <code>user:read</code>. Never <code>user:write</code> or
-<code>admin</code>: a bot can't change its own keys or tokens.</li>
+<code>mrs:write</code>, <code>statuses:write</code>, <code>user:read</code>, and <code>work_orders:claim</code>
+(claiming <a href="agents.html#work-orders-delegating-one-task">work orders</a>,
+only for bots). Never <code>user:write</code> or <code>admin</code>: a bot can't change its
+own keys or tokens.</li>
 <li><strong>Short-lived.</strong> A bot token expires after 30 days unless its owner
 picks another period, and after 90 days at the most. Site
 administrators can change both (see
@@ -131,10 +133,10 @@ what agents are told. Bots can't change them, on any branch:</p>
 <ul>
 <li>CI workflows: <code>.slath/workflows/</code>, <code>.github/workflows/</code>,
 <code>.gitea/workflows/</code>, <code>.forgejo/workflows/</code>;</li>
-<li>everything under <code>.slath/</code>, such as the reviewer file and the secret-scan
-allowlist <code>.slath/secret-scan.toml</code>;</li>
-<li>code owners: <code>CODEOWNERS</code>, <code>.github/CODEOWNERS</code>, <code>.gitea/CODEOWNERS</code>,
-<code>docs/CODEOWNERS</code>;</li>
+<li>everything under <code>.slath/</code>, such as the secret-scan allowlist
+<code>.slath/secret-scan.toml</code>;</li>
+<li>owner files: <code>OWNERS.toml</code> in any folder, and <code>CODEOWNERS</code>,
+<code>.github/CODEOWNERS</code>, <code>.gitea/CODEOWNERS</code>, <code>docs/CODEOWNERS</code>;</li>
 <li>agent instructions: <code>AGENTS.md</code>, <code>AGENT.md</code>, <code>CLAUDE.md</code>, and <code>GEMINI.md</code>
 in any folder, <code>.github/copilot-instructions.md</code>, <code>.github/instructions/</code>,
 <code>.cursorrules</code>, <code>.cursor/rules/</code>, <code>.windsurfrules</code>, <code>.clinerules</code>, and
@@ -207,6 +209,13 @@ checks pass</strong> in the branch protection rule (<code>ready_waits_for_checks
 <code>[limits] bot_requests_per_hour</code>), fewer than people. The response headers
 <code>RateLimit-Limit</code>, <code>RateLimit-Remaining</code>, and <code>RateLimit-Reset</code> say where a
 bot stands.</p>
+<p>Bots also push at most 600 times per hour, over HTTP and SSH together
+(<code>[limits] bot_pushes_per_hour</code>); people's pushes aren't limited. A bot
+may push in bursts as long as it stays under the hourly number on
+average. A push over the limit is refused with a message saying when to
+try again:</p>
+<pre tabindex="0"><code class="language-text">remote: slath: push rejected: this bot has used its 600 pushes per hour; try again in 6 s
+</code></pre>
 <h2 id="what-your-bots-are-doing">What your bots are doing<a href="#what-your-bots-are-doing" aria-label="Link to heading 'What your bots are doing'" class="anchor"></a></h2>
 <p>The bot lists (<strong>Settings → Bots</strong> and an organization's <strong>Bots</strong> page)
 show each bot's state, its open merge requests, its last push, when its
@@ -219,6 +228,16 @@ applies, its open merge requests (the count and the newest 5), its newest
 current hour. Merge requests and pushes in repositories you can't read
 aren't counted or listed. The request count comes from the server process
 that answers, so behind several Slath processes it's that process's share.</p>
+<h2 id="only-through-work-orders">Only through work orders<a href="#only-through-work-orders" aria-label="Link to heading 'Only through work orders'" class="anchor"></a></h2>
+<p>A bot can be set so that its own tokens and SSH keys only read and claim
+<a href="agents.html#work-orders-delegating-one-task">work orders</a>: everything they
+would write is refused, pushes included, and the bot writes only with an
+order's task token, confined to that order. Its managers set it with
+<strong>Only through work orders</strong> under <strong>Work orders</strong> on the bot's page,
+<code>PATCH /api/v1/bots/&lt;name&gt;</code> and <code>{"work_orders_only": true}</code> (a token with
+<code>user:write</code>), or <code>work_orders_only = true</code> in a
+<a href="../admin/bootstrap.html">bootstrap file</a>. Use it for agents that should
+only ever work on what someone delegated to them.</p>
 <h2 id="stopping-a-bot">Stopping a bot<a href="#stopping-a-bot" aria-label="Link to heading 'Stopping a bot'" class="anchor"></a></h2>
 <p>If a bot misbehaves or one of its credentials may have leaked, stop it
 with <strong>Stop bot</strong> at the bottom of its page, or through the API:</p>
@@ -261,7 +280,8 @@ person's confirmed address (a bot that rebases someone's work keeps them
 as the author). Commits with the bot's <strong>no-reply address</strong>
 (<code>&lt;bot&gt;@users.noreply.&lt;host&gt;</code>) show as the bot wherever they're pushed
 from. The bot's page shows the address and the command that sets it for
-the agent or CI that commits as the bot:</p>
+the agent or CI that commits as the bot, for Git or jj (your tool
+first):</p>
 <pre tabindex="0"><code class="language-sh">git config user.email ci-bot@users.noreply.slath.example
 jj config set --repo user.email ci-bot@users.noreply.slath.example
 </code></pre>
@@ -281,18 +301,23 @@ resolves it (see <a href="merge-requests.html#reviews">threads</a>). A bot may r
 the threads bots started.</li>
 </ul>
 
-<nav class="docs-pager" aria-label="Previous and next page"><a rel="prev" href="../user/settings.html">Previous: Appearance and time zone</a><a rel="next" href="../user/forks.html">Next: Forks</a></nav>
+<nav class="docs-pager" aria-label="Previous and next page"><a rel="next" href="../user/code.html">Next: Browsing code</a></nav>
 </main>
 <nav class="docs-nav" id="docs-nav" aria-label="Documentation">
 <ul>
 <li><span class="docs-nav-section">Using Slath</span>
 <ul>
-<li><a href="../user/settings.html">Appearance and time zone</a></li>
 <li><a href="../user/bots.html" aria-current="page">Bots</a></li>
+<li><a href="../user/code.html">Browsing code</a></li>
+<li><a href="../user/mcp.html">Connecting agents over MCP</a></li>
 <li><a href="../user/forks.html">Forks</a></li>
+<li><a href="../user/navigation.html">Getting around</a></li>
 <li><a href="../user/merge-requests.html">Merge requests</a></li>
+<li><a href="../user/projects.html">Projects</a></li>
+<li><a href="../user/stacks.html">Stacks</a></li>
 <li><a href="../user/webhooks.html">Webhooks</a></li>
 <li><a href="../user/agents.html">Working with AI agents</a></li>
+<li><a href="../user/settings.html">Your settings</a></li>
 </ul></li>
 <li><span class="docs-nav-section">Administration</span>
 <ul>
@@ -331,6 +356,7 @@ the threads bots started.</li>
 <li><a href="../api/statuses.html">Statuses</a></li>
 <li><a href="../api/user.html">User</a></li>
 <li><a href="../api/webhooks.html">Webhooks</a></li>
+<li><a href="../api/work-orders.html">Work orders</a></li>
 </ul></li>
 </ul>
 </nav>

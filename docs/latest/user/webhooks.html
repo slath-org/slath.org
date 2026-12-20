@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Webhooks · Slath 0.3.0 documentation</title>
+<title>Webhooks · Slath 0.4.0 documentation</title>
 <link rel="stylesheet" href="../_theme/tokens.css">
 <link rel="stylesheet" href="../_theme/docs.css">
 <link rel="icon" type="image/svg+xml" href="../_theme/logo-light.svg" media="(prefers-color-scheme: light)">
@@ -18,7 +18,7 @@
 <header class="docs-header">
   <a class="docs-home" href="../index.html"><img class="docs-logo docs-logo-light" src="../_theme/logo-light.svg" alt="" width="24" height="24"><img class="docs-logo docs-logo-dark" src="../_theme/logo-dark.svg" alt="" width="24" height="24">Slath documentation</a>
   <a class="docs-contents-link" href="#docs-nav">Contents</a>
-  <p class="docs-version"><a href="../../versions.html" data-versions="../../versions.json" data-current="0.3.0">Version 0.3.0: other versions</a></p>
+  <p class="docs-version"><a href="../../versions.html" data-versions="../../versions.json" data-current="0.4.0">Version 0.4.0: other versions</a></p>
 </header>
 <div class="docs-layout">
 <main id="content" class="docs-content">
@@ -38,6 +38,8 @@ the organization.</p>
 in internal networks (loopback, private ranges, link-local, and the
 like) are refused unless the site administrator allowed them.</li>
 <li><strong>Events:</strong> one or more of the events below.</li>
+<li><strong>Payload:</strong> <strong>Everything</strong>, or <strong>IDs and API links only</strong> (see
+<a href="#payloads-without-text">Payloads without text</a>).</li>
 <li><strong>Secret:</strong> 16 to 256 characters that you and the receiver share. Leave
 it empty and Slath generates one; it's shown once, so copy it then.
 Slath stores it encrypted and never shows it again.</li>
@@ -94,6 +96,10 @@ attempt's status and response, and <strong>Redeliver</strong>.</p>
 <td>the repository is <code>created</code>, <code>renamed</code>, <code>deleted</code>, or changes <code>visibility</code></td>
 </tr>
 <tr>
+<td><code>work_order</code></td>
+<td>a <a href="agents.html#work-orders-delegating-one-task">work order</a> is <code>created</code>, <code>claimed</code>, <code>planned</code> (a plan version was submitted), <code>plan_approved</code>, or <code>ended</code> (the <code>work_order</code> object says why in <code>end_reason</code>, and names the approved plan's version in <code>approved_plan</code>)</td>
+</tr>
+<tr>
 <td><code>ping</code></td>
 <td>you send a ping</td>
 </tr>
@@ -105,8 +111,33 @@ attempt's status and response, and <strong>Redeliver</strong>.</p>
 <code>merge_request</code>, <code>issue</code>, <code>comment</code>, <code>review</code>, <code>status</code>, <code>fork</code>, or
 <code>change</code>. A <code>push</code> lists at most 20 commits; very long texts are cut and
 end in "… (cut)". Issues, merge requests, comments, reviews, and statuses
-carry <code>untrusted_content</code> and the <code>origin</code> of their text, as in the API
-(see <a href="agents.html#surfaces-for-programs">who wrote what</a>).</p>
+carry <code>untrusted_content</code> and the <code>origin</code> of their text, and
+<code>hidden_characters</code> when it has characters that don't show, as in the API
+(see <a href="agents.html#surfaces-for-programs">who wrote what</a>).
+Each object also has the <code>api_url</code> to read it again: the commit of a
+push, the issue or merge request, the issue's or merge request's
+comments (or its review threads, with <code>thread_id</code>), the merge request's reviews, the
+commit's statuses, the fork.</p>
+<h3 id="payloads-without-text">Payloads without text<a href="#payloads-without-text" aria-label="Link to heading 'Payloads without text'" class="anchor"></a></h3>
+<p>A receiver's logs are often kept longer, and read by more people, than
+the repository. If the receiver only needs to know that something
+happened, set <strong>Payload</strong> to <strong>IDs and API links only</strong> (<code>"payload": "ids"</code> in the API). Each delivery then carries the event, IDs, names
+(of the repository, branches, users, and status contexts), states, and
+the <code>api_url</code>s, but no titles, descriptions, comments, review texts,
+commit messages or authors, or status descriptions:</p>
+<pre tabindex="0"><code class="language-json">{
+  "event": "merge_request",
+  "action": "opened",
+  "repository": {"id": "…", "full_name": "alice/demo", "html_url": "https://slath.example/alice/demo", "api_url": "https://slath.example/api/v1/repos/alice/demo"},
+  "sender": {"username": "bob", "kind": "user"},
+  "merge_request": {"number": 12, "state": "open", "draft": false, "head_oid": "…", "revisions": 1, "source_branch": "my-topic", "target_branch": "main", "html_url": "…", "api_url": "https://slath.example/api/v1/repos/alice/demo/merge-requests/12"}
+}
+</code></pre>
+<p>The receiver fetches the rest from <code>api_url</code> with a token of its own,
+such as a <a href="bots.html">bot's</a> with read scopes: it gets only what that
+token may read, and a 404 for anything else. The deliveries Slath keeps,
+and redeliveries of earlier ones, have no text either. Signatures,
+retries, and delivery IDs work as for full payloads.</p>
 <p>A webhook acts for the person who created it or last changed its URL or
 secret. It sends an event only if that person can read the repository (and
 its issues or merge requests) at that moment, so it never carries more than
@@ -184,18 +215,23 @@ function verify(secret, timestamp, signature, body) {
 <p>Pass the body exactly as received (bytes, before any JSON parsing), and the
 three header values as strings.</p>
 
-<nav class="docs-pager" aria-label="Previous and next page"><a rel="prev" href="../user/merge-requests.html">Previous: Merge requests</a><a rel="next" href="../user/agents.html">Next: Working with AI agents</a></nav>
+<nav class="docs-pager" aria-label="Previous and next page"><a rel="prev" href="../user/stacks.html">Previous: Stacks</a><a rel="next" href="../user/agents.html">Next: Working with AI agents</a></nav>
 </main>
 <nav class="docs-nav" id="docs-nav" aria-label="Documentation">
 <ul>
 <li><span class="docs-nav-section">Using Slath</span>
 <ul>
-<li><a href="../user/settings.html">Appearance and time zone</a></li>
 <li><a href="../user/bots.html">Bots</a></li>
+<li><a href="../user/code.html">Browsing code</a></li>
+<li><a href="../user/mcp.html">Connecting agents over MCP</a></li>
 <li><a href="../user/forks.html">Forks</a></li>
+<li><a href="../user/navigation.html">Getting around</a></li>
 <li><a href="../user/merge-requests.html">Merge requests</a></li>
+<li><a href="../user/projects.html">Projects</a></li>
+<li><a href="../user/stacks.html">Stacks</a></li>
 <li><a href="../user/webhooks.html" aria-current="page">Webhooks</a></li>
 <li><a href="../user/agents.html">Working with AI agents</a></li>
+<li><a href="../user/settings.html">Your settings</a></li>
 </ul></li>
 <li><span class="docs-nav-section">Administration</span>
 <ul>
@@ -234,6 +270,7 @@ three header values as strings.</p>
 <li><a href="../api/statuses.html">Statuses</a></li>
 <li><a href="../api/user.html">User</a></li>
 <li><a href="../api/webhooks.html">Webhooks</a></li>
+<li><a href="../api/work-orders.html">Work orders</a></li>
 </ul></li>
 </ul>
 </nav>

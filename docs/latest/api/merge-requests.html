@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Merge requests · Slath 0.3.0 documentation</title>
+<title>Merge requests · Slath 0.4.0 documentation</title>
 <link rel="stylesheet" href="../_theme/tokens.css">
 <link rel="stylesheet" href="../_theme/docs.css">
 <link rel="icon" type="image/svg+xml" href="../_theme/logo-light.svg" media="(prefers-color-scheme: light)">
@@ -18,7 +18,7 @@
 <header class="docs-header">
   <a class="docs-home" href="../index.html"><img class="docs-logo docs-logo-light" src="../_theme/logo-light.svg" alt="" width="24" height="24"><img class="docs-logo docs-logo-dark" src="../_theme/logo-dark.svg" alt="" width="24" height="24">Slath documentation</a>
   <a class="docs-contents-link" href="#docs-nav">Contents</a>
-  <p class="docs-version"><a href="../../versions.html" data-versions="../../versions.json" data-current="0.3.0">Version 0.3.0: other versions</a></p>
+  <p class="docs-version"><a href="../../versions.html" data-versions="../../versions.json" data-current="0.4.0">Version 0.4.0: other versions</a></p>
 </header>
 <div class="docs-layout">
 <main id="content" class="docs-content">
@@ -30,18 +30,22 @@
 <div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
 <tr><td><code>ns</code></td><td>path</td><td>yes</td></tr>
 <tr><td><code>repo</code></td><td>path</td><td>yes</td></tr>
-<tr><td><code>state</code></td><td>path</td><td>yes</td></tr>
-<tr><td><code>sort</code></td><td>path</td><td>yes</td></tr>
-<tr><td><code>labels</code></td><td>path</td><td>yes</td></tr>
-<tr><td><code>assignee</code></td><td>path</td><td>yes</td></tr>
-<tr><td><code>author</code></td><td>path</td><td>yes</td></tr>
-<tr><td><code>milestone</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>state</code></td><td>query</td><td>no</td></tr>
+<tr><td><code>sort</code></td><td>query</td><td>no</td></tr>
+<tr><td><code>labels</code></td><td>query</td><td>no</td></tr>
+<tr><td><code>assignee</code></td><td>query</td><td>no</td></tr>
+<tr><td><code>author</code></td><td>query</td><td>no</td></tr>
+<tr><td><code>milestone</code></td><td>query</td><td>no</td></tr>
+<tr><td><code>project</code></td><td>query</td><td>no</td></tr>
+<tr><td><code>observed</code></td><td>query</td><td>no</td></tr>
+<tr><td><code>claimed</code></td><td>query</td><td>no</td></tr>
 <tr><td><code>limit</code></td><td>query</td><td>no</td></tr>
 <tr><td><code>cursor</code></td><td>query</td><td>no</td></tr>
 </tbody></table></div>
 <dl class="api-responses">
 <dt><code>200</code></dt><dd></dd>
 <dt><code>404</code></dt><dd></dd>
+<dt><code>422</code></dt><dd></dd>
 </dl>
 </section>
 <section class="api-op" aria-labelledby="create_mr">
@@ -96,6 +100,29 @@ push to a fork source).</p>
 <dt><code>422</code></dt><dd></dd>
 </dl>
 </section>
+<section class="api-op" aria-labelledby="accountable_step">
+<h2 id="accountable_step"><code>POST /api/v1/repos/{ns}/{repo}/merge-requests/{number}/accountable/{step}</code></h2>
+<p>Who answers for a merge request: `take` (a person with write access,
+while nobody is accountable), `handover` (the accountable person offers
+it to `to`, a person with write access), `accept` or `decline` (the
+person offered it), or `withdraw` (the accountable person). People only.</p>
+<p>Token scopes: <code>mrs:write</code>.</p>
+<div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
+<tr><td><code>ns</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>repo</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>number</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>step</code></td><td>path</td><td>yes</td></tr>
+</tbody></table></div>
+<p>Body: <code>AccountableStep</code></p>
+<dl class="api-responses">
+<dt><code>200</code></dt><dd></dd>
+<dt><code>401</code></dt><dd></dd>
+<dt><code>403</code></dt><dd></dd>
+<dt><code>404</code></dt><dd></dd>
+<dt><code>409</code></dt><dd></dd>
+<dt><code>422</code></dt><dd></dd>
+</dl>
+</section>
 <section class="api-op" aria-labelledby="put_auto_merge">
 <h2 id="put_auto_merge"><code>PUT /api/v1/repos/{ns}/{repo}/merge-requests/{number}/auto-merge</code></h2>
 <p>Sets merge when ready (`mr.auto_merge`): it merges as you, with
@@ -132,6 +159,86 @@ set it.</p>
 <dt><code>401</code></dt><dd></dd>
 <dt><code>403</code></dt><dd></dd>
 <dt><code>404</code></dt><dd></dd>
+</dl>
+</section>
+<section class="api-op" aria-labelledby="list_mr_briefs">
+<h2 id="list_mr_briefs"><code>GET /api/v1/repos/{ns}/{repo}/merge-requests/{number}/briefs</code></h2>
+<p>A merge request&#39;s own briefs, newest first: every edit of every
+revision&#39;s brief.</p>
+<p>Token scopes: <code>repo:read</code>.</p>
+<div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
+<tr><td><code>ns</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>repo</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>number</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>revision</code></td><td>query</td><td>no</td></tr>
+<tr><td><code>limit</code></td><td>query</td><td>no</td></tr>
+<tr><td><code>cursor</code></td><td>query</td><td>no</td></tr>
+</tbody></table></div>
+<dl class="api-responses">
+<dt><code>200</code></dt><dd></dd>
+<dt><code>404</code></dt><dd></dd>
+</dl>
+</section>
+<section class="api-op" aria-labelledby="create_mr_brief">
+<h2 id="create_mr_brief"><code>POST /api/v1/repos/{ns}/{repo}/merge-requests/{number}/briefs</code></h2>
+<p>Writes the merge request&#39;s own brief for a revision (its current one
+without `revision`), in the `slath-brief/2` schema: the behavioral view
+across its changes, whose anchors point into the revision&#39;s diff (merge
+base to head). The same people may write it as a change&#39;s brief, while
+it&#39;s open; writing again adds an edit.</p>
+<p>Token scopes: <code>mrs:write</code>.</p>
+<div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
+<tr><td><code>ns</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>repo</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>number</code></td><td>path</td><td>yes</td></tr>
+</tbody></table></div>
+<dl class="api-responses">
+<dt><code>201</code></dt><dd></dd>
+<dt><code>401</code></dt><dd></dd>
+<dt><code>403</code></dt><dd></dd>
+<dt><code>404</code></dt><dd></dd>
+<dt><code>409</code></dt><dd></dd>
+<dt><code>422</code></dt><dd></dd>
+</dl>
+</section>
+<section class="api-op" aria-labelledby="list_briefs">
+<h2 id="list_briefs"><code>GET /api/v1/repos/{ns}/{repo}/merge-requests/{number}/changes/{change}/briefs</code></h2>
+<p>A change&#39;s briefs, newest first: every edit of every version.</p>
+<p>Token scopes: <code>repo:read</code>.</p>
+<div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
+<tr><td><code>ns</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>repo</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>number</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>change</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>commit</code></td><td>query</td><td>no</td></tr>
+<tr><td><code>limit</code></td><td>query</td><td>no</td></tr>
+<tr><td><code>cursor</code></td><td>query</td><td>no</td></tr>
+</tbody></table></div>
+<dl class="api-responses">
+<dt><code>200</code></dt><dd></dd>
+<dt><code>404</code></dt><dd></dd>
+</dl>
+</section>
+<section class="api-op" aria-labelledby="create_brief">
+<h2 id="create_brief"><code>POST /api/v1/repos/{ns}/{repo}/merge-requests/{number}/changes/{change}/briefs</code></h2>
+<p>Writes a brief in the `slath-brief/2` schema for a version of a change
+(its latest without `commit`): the merge request&#39;s author or someone
+who may push its source branch, while it&#39;s open. Writing again adds an
+edit. Secrets are refused with each finding&#39;s JSON pointer and line.</p>
+<p>Token scopes: <code>mrs:write</code>.</p>
+<div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
+<tr><td><code>ns</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>repo</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>number</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>change</code></td><td>path</td><td>yes</td></tr>
+</tbody></table></div>
+<dl class="api-responses">
+<dt><code>201</code></dt><dd></dd>
+<dt><code>401</code></dt><dd></dd>
+<dt><code>403</code></dt><dd></dd>
+<dt><code>404</code></dt><dd></dd>
+<dt><code>409</code></dt><dd></dd>
+<dt><code>422</code></dt><dd></dd>
 </dl>
 </section>
 <section class="api-op" aria-labelledby="checkout">
@@ -197,6 +304,136 @@ caller&#39;s fetches of this repository from now on.</p>
 <dt><code>413</code></dt><dd></dd>
 </dl>
 </section>
+<section class="api-op" aria-labelledby="disclose_ai">
+<h2 id="disclose_ai"><code>POST /api/v1/repos/{ns}/{repo}/merge-requests/{number}/disclosure</code></h2>
+<p>Gives or replaces a merge request&#39;s disclosure of AI involvement, for
+those who may edit its description (a bot&#39;s task token on its order&#39;s
+merge request too). &quot;none&quot; everywhere is a disclosure too. It&#39;s a
+claim: it never satisfies a requirement other than a required
+disclosure.</p>
+<p>Token scopes: <code>mrs:write</code>.</p>
+<div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
+<tr><td><code>ns</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>repo</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>number</code></td><td>path</td><td>yes</td></tr>
+</tbody></table></div>
+<p>Body: <code>DiscloseRequest</code></p>
+<dl class="api-responses">
+<dt><code>200</code></dt><dd></dd>
+<dt><code>401</code></dt><dd></dd>
+<dt><code>403</code></dt><dd></dd>
+<dt><code>404</code></dt><dd></dd>
+<dt><code>422</code></dt><dd></dd>
+</dl>
+</section>
+<section class="api-op" aria-labelledby="get_facts">
+<h2 id="get_facts"><code>GET /api/v1/repos/{ns}/{repo}/merge-requests/{number}/facts</code></h2>
+<p>The facts of a merge request revision&#39;s diff (`merge_base..head`), or
+of one change version&#39;s diff (`parent..commit`): size, paths outside
+the work order&#39;s scope, sensitive paths, dependency changes, deleted
+tests, added binaries, mode changes, and possible secrets.</p>
+<p>Token scopes: <code>repo:read</code>.</p>
+<div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
+<tr><td><code>ns</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>repo</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>number</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>revision</code></td><td>query</td><td>no</td></tr>
+<tr><td><code>commit</code></td><td>query</td><td>no</td></tr>
+</tbody></table></div>
+<dl class="api-responses">
+<dt><code>200</code></dt><dd></dd>
+<dt><code>404</code></dt><dd></dd>
+</dl>
+</section>
+<section class="api-op" aria-labelledby="get_group">
+<h2 id="get_group"><code>GET /api/v1/repos/{ns}/{repo}/merge-requests/{number}/group</code></h2>
+<p>The group of a merge request; 404 when it isn&#39;t linked.</p>
+<p>Token scopes: <code>repo:read</code>.</p>
+<div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
+<tr><td><code>ns</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>repo</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>number</code></td><td>path</td><td>yes</td></tr>
+</tbody></table></div>
+<dl class="api-responses">
+<dt><code>200</code></dt><dd></dd>
+<dt><code>404</code></dt><dd></dd>
+</dl>
+</section>
+<section class="api-op" aria-labelledby="put_group">
+<h2 id="put_group"><code>PUT /api/v1/repos/{ns}/{repo}/merge-requests/{number}/group</code></h2>
+<p>Links merge requests into a group, or changes its members and order
+(edit right on every merge request named and on every current member).</p>
+<p>Token scopes: <code>mrs:write</code>.</p>
+<div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
+<tr><td><code>ns</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>repo</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>number</code></td><td>path</td><td>yes</td></tr>
+</tbody></table></div>
+<p>Body: <code>PutGroupBody</code></p>
+<dl class="api-responses">
+<dt><code>200</code></dt><dd></dd>
+<dt><code>401</code></dt><dd></dd>
+<dt><code>403</code></dt><dd></dd>
+<dt><code>404</code></dt><dd></dd>
+<dt><code>409</code></dt><dd></dd>
+<dt><code>422</code></dt><dd></dd>
+</dl>
+</section>
+<section class="api-op" aria-labelledby="delete_group">
+<h2 id="delete_group"><code>DELETE /api/v1/repos/{ns}/{repo}/merge-requests/{number}/group</code></h2>
+<p>Unlinks this merge request from its group; a group left with fewer
+than two members dissolves.</p>
+<p>Token scopes: <code>mrs:write</code>.</p>
+<div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
+<tr><td><code>ns</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>repo</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>number</code></td><td>path</td><td>yes</td></tr>
+</tbody></table></div>
+<dl class="api-responses">
+<dt><code>204</code></dt><dd></dd>
+<dt><code>401</code></dt><dd></dd>
+<dt><code>403</code></dt><dd></dd>
+<dt><code>404</code></dt><dd></dd>
+<dt><code>409</code></dt><dd></dd>
+</dl>
+</section>
+<section class="api-op" aria-labelledby="merge_group">
+<h2 id="merge_group"><code>POST /api/v1/repos/{ns}/{repo}/merge-requests/{number}/group/merge</code></h2>
+<p>Merges the group: checks every open member first (each mergeable with
+its own requirements, by you), then merges them in order. 409 when any
+isn&#39;t, and nothing merges. When a merge fails after others landed, it
+stops: 200 with the group partially landed, what merged, what remains,
+and why.</p>
+<p>Token scopes: <code>mrs:write</code>.</p>
+<div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
+<tr><td><code>ns</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>repo</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>number</code></td><td>path</td><td>yes</td></tr>
+</tbody></table></div>
+<p>Body: <code>GroupMergeBody</code></p>
+<dl class="api-responses">
+<dt><code>200</code></dt><dd></dd>
+<dt><code>401</code></dt><dd></dd>
+<dt><code>404</code></dt><dd></dd>
+<dt><code>409</code></dt><dd></dd>
+</dl>
+</section>
+<section class="api-op" aria-labelledby="get_mr_instructions">
+<h2 id="get_mr_instructions"><code>GET /api/v1/repos/{ns}/{repo}/merge-requests/{number}/instructions</code></h2>
+<p>The agent instruction files on a merge request&#39;s target branch, never
+its own versions, with commands that restore them in a checkout when
+the merge request changes them.</p>
+<p>Token scopes: <code>repo:read</code>.</p>
+<div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
+<tr><td><code>ns</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>repo</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>number</code></td><td>path</td><td>yes</td></tr>
+</tbody></table></div>
+<dl class="api-responses">
+<dt><code>200</code></dt><dd></dd>
+<dt><code>404</code></dt><dd></dd>
+</dl>
+</section>
 <section class="api-op" aria-labelledby="get_interdiff">
 <h2 id="get_interdiff"><code>GET /api/v1/repos/{ns}/{repo}/merge-requests/{number}/interdiff</code></h2>
 <p>Two revisions compared, as plain text (`git range-diff`). It pairs
@@ -233,10 +470,28 @@ or of one change version&#39;s diff (`parent..commit`).</p>
 <dt><code>404</code></dt><dd></dd>
 </dl>
 </section>
+<section class="api-op" aria-labelledby="get_involvement">
+<h2 id="get_involvement"><code>GET /api/v1/repos/{ns}/{repo}/merge-requests/{number}/involvement</code></h2>
+<p>AI involvement in a merge request&#39;s current revision, or in one of its
+change versions: observed (bots&#39; commits, work orders, commits Slath
+wrote for a bot, context records) apart from claimed (commit trailers).</p>
+<p>Token scopes: <code>repo:read</code>.</p>
+<div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
+<tr><td><code>ns</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>repo</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>number</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>commit</code></td><td>query</td><td>no</td></tr>
+</tbody></table></div>
+<dl class="api-responses">
+<dt><code>200</code></dt><dd></dd>
+<dt><code>404</code></dt><dd></dd>
+</dl>
+</section>
 <section class="api-op" aria-labelledby="get_iteration">
 <h2 id="get_iteration"><code>GET /api/v1/repos/{ns}/{repo}/merge-requests/{number}/iteration</code></h2>
 <p>The current revision, the interdiff since `since`, failing required
-checks, unresolved threads, and mergeability, in one call. 422 when
+checks, unresolved threads, mergeability, and the target branch&#39;s agent
+instructions, in one call. 422 when
 `since` isn&#39;t a revision of the merge request.</p>
 <p>Token scopes: <code>repo:read</code>.</p>
 <div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
@@ -244,6 +499,8 @@ checks, unresolved threads, and mergeability, in one call. 422 when
 <tr><td><code>repo</code></td><td>path</td><td>yes</td></tr>
 <tr><td><code>number</code></td><td>path</td><td>yes</td></tr>
 <tr><td><code>since</code></td><td>query</td><td>no</td></tr>
+<tr><td><code>max_bytes</code></td><td>query</td><td>no</td></tr>
+<tr><td><code>scope_tree</code></td><td>query</td><td>no</td></tr>
 </tbody></table></div>
 <dl class="api-responses">
 <dt><code>200</code></dt><dd></dd>
@@ -294,6 +551,7 @@ target kept moving.</p>
 <tr><td><code>ns</code></td><td>path</td><td>yes</td></tr>
 <tr><td><code>repo</code></td><td>path</td><td>yes</td></tr>
 <tr><td><code>number</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>upto_change</code></td><td>query</td><td>no</td></tr>
 </tbody></table></div>
 <dl class="api-responses">
 <dt><code>200</code></dt><dd></dd>
@@ -349,7 +607,8 @@ target kept moving.</p>
 </section>
 <section class="api-op" aria-labelledby="create_review">
 <h2 id="create_review"><code>POST /api/v1/repos/{ns}/{repo}/merge-requests/{number}/reviews</code></h2>
-<p>Reviews the current revision. The author may only comment; a comment
+<p>Reviews the current revision, or one change of it. The author may only comment (or, as the
+one maintainer under the one-maintainer policy, record `accountable_review`); a comment
 needs a body.</p>
 <p>Token scopes: <code>mrs:write</code>.</p>
 <div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
@@ -419,6 +678,26 @@ author and anyone who can push the source; audited.</p>
 <dt><code>422</code></dt><dd></dd>
 </dl>
 </section>
+<section class="api-op" aria-labelledby="get_mr_state">
+<h2 id="get_mr_state"><code>GET /api/v1/repos/{ns}/{repo}/merge-requests/{number}/state</code></h2>
+<p>A merge request&#39;s state in one read: the merge request, its change
+versions, the statuses on its exact head, approvals and other verdicts
+(with `stale`), open threads, the accountable person, and what blocks
+merging. Each item is
+what its `record` returns for it, with the same authorization.</p>
+<p>Token scopes: <code>repo:read</code>.</p>
+<div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
+<tr><td><code>ns</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>repo</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>number</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>max_bytes</code></td><td>query</td><td>no</td></tr>
+</tbody></table></div>
+<dl class="api-responses">
+<dt><code>200</code></dt><dd></dd>
+<dt><code>404</code></dt><dd></dd>
+<dt><code>422</code></dt><dd></dd>
+</dl>
+</section>
 <section class="api-op" aria-labelledby="apply_suggestions">
 <h2 id="apply_suggestions"><code>POST /api/v1/repos/{ns}/{repo}/merge-requests/{number}/suggestions/apply</code></h2>
 <p>Applies suggestions to the source branch (`mr.apply_suggestion`, or
@@ -459,8 +738,8 @@ revision.</p>
 </section>
 <section class="api-op" aria-labelledby="create_thread">
 <h2 id="create_thread"><code>POST /api/v1/repos/{ns}/{repo}/merge-requests/{number}/threads</code></h2>
-<p>Starts a thread on lines of a revision&#39;s diff, or on the whole merge
-request.</p>
+<p>Starts a thread on lines of a revision&#39;s diff, on an item of a change&#39;s
+brief, or on the whole merge request.</p>
 <p>Token scopes: <code>mrs:write</code>.</p>
 <div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
 <tr><td><code>ns</code></td><td>path</td><td>yes</td></tr>
@@ -584,12 +863,17 @@ already up to date, conflicts, moved, or its protection refuses.</p>
 <ul>
 <li><span class="docs-nav-section">Using Slath</span>
 <ul>
-<li><a href="../user/settings.html">Appearance and time zone</a></li>
 <li><a href="../user/bots.html">Bots</a></li>
+<li><a href="../user/code.html">Browsing code</a></li>
+<li><a href="../user/mcp.html">Connecting agents over MCP</a></li>
 <li><a href="../user/forks.html">Forks</a></li>
+<li><a href="../user/navigation.html">Getting around</a></li>
 <li><a href="../user/merge-requests.html">Merge requests</a></li>
+<li><a href="../user/projects.html">Projects</a></li>
+<li><a href="../user/stacks.html">Stacks</a></li>
 <li><a href="../user/webhooks.html">Webhooks</a></li>
 <li><a href="../user/agents.html">Working with AI agents</a></li>
+<li><a href="../user/settings.html">Your settings</a></li>
 </ul></li>
 <li><span class="docs-nav-section">Administration</span>
 <ul>
@@ -628,6 +912,7 @@ already up to date, conflicts, moved, or its protection refuses.</p>
 <li><a href="../api/statuses.html">Statuses</a></li>
 <li><a href="../api/user.html">User</a></li>
 <li><a href="../api/webhooks.html">Webhooks</a></li>
+<li><a href="../api/work-orders.html">Work orders</a></li>
 </ul></li>
 </ul>
 </nav>

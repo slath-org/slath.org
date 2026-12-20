@@ -1,0 +1,219 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de> -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Stacks · Slath 0.4.0 documentation</title>
+<link rel="stylesheet" href="../_theme/tokens.css">
+<link rel="stylesheet" href="../_theme/docs.css">
+<link rel="icon" type="image/svg+xml" href="../_theme/logo-light.svg" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/svg+xml" href="../_theme/logo-dark.svg" media="(prefers-color-scheme: dark)">
+<script src="../_theme/docs.js" defer></script>
+</head>
+<body>
+<a class="docs-skip" href="#content">Skip to the content</a>
+<header class="docs-header">
+  <a class="docs-home" href="../index.html"><img class="docs-logo docs-logo-light" src="../_theme/logo-light.svg" alt="" width="24" height="24"><img class="docs-logo docs-logo-dark" src="../_theme/logo-dark.svg" alt="" width="24" height="24">Slath documentation</a>
+  <a class="docs-contents-link" href="#docs-nav">Contents</a>
+  <p class="docs-version"><a href="../../versions.html" data-versions="../../versions.json" data-current="0.4.0">Version 0.4.0: other versions</a></p>
+</header>
+<div class="docs-layout">
+<main id="content" class="docs-content">
+<h1 id="stacks">Stacks<a href="#stacks" aria-label="Link to heading 'Stacks'" class="anchor"></a></h1>
+<p>A stack is a merge request of several commits, each one step of the
+work: first the parser, then its use, then its documentation. Slath
+reviews each commit as a <a href="merge-requests.html#changes">change</a> of its own,
+follows it through every rewrite, and lets the bottom of a stack land
+while the rest is still in review. It works the same with Git and with
+jj, also when both are used on the same stack, and needs nothing on your
+machine beyond the repository's address and your credentials.</p>
+<p>The commands below use <code>https://slath.example/alice/demo.git</code> and the
+branch <code>my-stack</code>. Each pair shows the same step with Git, then with jj.
+To get the repository, see <a href="merge-requests.html#working-with-git-or-jj">Working with Git or jj</a>.</p>
+<h2 id="pushing-a-stack">Pushing a stack<a href="#pushing-a-stack" aria-label="Link to heading 'Pushing a stack'" class="anchor"></a></h2>
+<p>Commit each step on its own, bottom first, and push the branch:</p>
+<pre tabindex="0"><code class="language-sh">git switch -c my-stack
+git add parser.txt &amp;&amp; git commit -m "Add the parser"
+git add main.txt &amp;&amp; git commit -m "Use the parser"
+git push origin my-stack
+</code></pre>
+<pre tabindex="0"><code class="language-sh">jj commit -m "Add the parser" parser.txt
+jj commit -m "Use the parser"
+jj bookmark create my-stack -r @-
+jj git push --bookmark my-stack
+</code></pre>
+<p>Then open the merge request from the link the push prints (see
+<a href="merge-requests.html#opening-a-merge-request">Opening a merge request</a>).
+Its <strong>Changes</strong> tab lists both changes, bottom first, and each change has
+its own page, reviews, and checks.</p>
+<h2 id="changing-a-commit-in-the-middle">Changing a commit in the middle<a href="#changing-a-commit-in-the-middle" aria-label="Link to heading 'Changing a commit in the middle'" class="anchor"></a></h2>
+<p>Edit the files, then fold the edit into the change it belongs to and push
+again. Commits above it are rebased and stay the same changes; reviews
+of their unchanged patches still count:</p>
+<pre tabindex="0"><code class="language-sh">git commit -a --fixup ":/Add the parser"
+git rebase --autosquash origin/main
+git push --force-with-lease origin my-stack
+</code></pre>
+<pre tabindex="0"><code class="language-sh">jj squash --into 'subject("Add the parser")'
+jj git push --bookmark my-stack
+</code></pre>
+<p><code>:/Add the parser</code> names the newest commit whose message matches, and
+<code>subject("Add the parser")</code> the change with that subject; a commit ID
+(Git) or change ID (jj) works too. With jj you can also edit the change
+in place: <code>jj edit &lt;change&gt;</code>, change the files, and push.</p>
+<h2 id="adding-a-change-on-top">Adding a change on top<a href="#adding-a-change-on-top" aria-label="Link to heading 'Adding a change on top'" class="anchor"></a></h2>
+<p>Commit and push again. With jj, move the bookmark to the new top first:</p>
+<pre tabindex="0"><code class="language-sh">git add -A &amp;&amp; git commit -m "Document the parser"
+git push origin my-stack
+</code></pre>
+<pre tabindex="0"><code class="language-sh">jj commit -m "Document the parser"
+jj bookmark move my-stack --to @-
+jj git push --bookmark my-stack
+</code></pre>
+<p>If you pushed the stack <a href="merge-requests.html#without-naming-a-branch">without naming a branch</a>,
+push to the same <code>refs/for/&lt;target&gt;/&lt;topic&gt;</code> with Git. With jj, <code>jj git push --change @-</code> would push the new top as a branch of its own and open
+a second merge request; move the bookmark the first push created
+(<code>push-…</code>, shown by <code>jj log</code>) as above instead.</p>
+<h2 id="taking-over-a-stack">Taking over a stack<a href="#taking-over-a-stack" aria-label="Link to heading 'Taking over a stack'" class="anchor"></a></h2>
+<p>Anyone who can push the branch can continue the stack, with either tool,
+whichever tool made its commits:</p>
+<pre tabindex="0"><code class="language-sh">git fetch origin
+git switch my-stack
+</code></pre>
+<pre tabindex="0"><code class="language-sh">jj git fetch
+jj bookmark track my-stack@origin
+jj new my-stack
+</code></pre>
+<p>The steps above then work as before, and changes keep their identity
+across both tools. jj writes its change ID into each commit it rewrites,
+also into a commit first made with Git, and Git keeps that ID when it
+rebases or amends the commit. A commit only Git ever touched has no ID of
+its own: after a rebase, Slath finds it again by its identical patch;
+after an amend, by its similar content, marked <strong>Inferred</strong> (see
+<a href="merge-requests.html#changes">Changes</a>). A rewrite beyond recognition
+becomes a new change.</p>
+<h2 id="catching-up">Catching up<a href="#catching-up" aria-label="Link to heading 'Catching up'" class="anchor"></a></h2>
+<p>When someone else pushed the stack, or Slath rewrote it (part of it
+landed, <strong>Update branch</strong>, or a suggestion folded into its change), take
+the new version before you change more:</p>
+<pre tabindex="0"><code class="language-sh">git pull --rebase origin my-stack
+</code></pre>
+<pre tabindex="0"><code class="language-sh">jj git fetch
+jj new my-stack
+</code></pre>
+<h2 id="landing-the-bottom-of-a-stack">Landing the bottom of a stack<a href="#landing-the-bottom-of-a-stack" aria-label="Link to heading 'Landing the bottom of a stack'" class="anchor"></a></h2>
+<p>When the lower changes are ready and the rest isn't, land them, either
+in Slath or by pushing. The merge request stays open with the rest.</p>
+<p>In Slath, use <strong>Land up to here</strong> on the page of the highest change that
+should land (see <a href="merge-requests.html#landing-part-of-a-stack">Landing part of a stack</a>).
+With a rebase or squash, Slath rebases the rest onto what landed: catch
+up before you push again.</p>
+<p>By push, move the target to the highest change that should land; here
+the second change of three, so the target moves to the commit below the
+top:</p>
+<pre tabindex="0"><code class="language-sh">git push origin my-stack~1:main
+</code></pre>
+<pre tabindex="0"><code class="language-sh">jj bookmark set main -r my-stack-
+jj git push --bookmark main
+</code></pre>
+<p>That works when the stack sits on the current target, so the push is a
+fast-forward; otherwise catch up, rebase onto the target, and push the
+stack first. The landed changes show as <strong>Landed</strong>, and the next push of
+the branch no longer counts them.</p>
+<h2 id="landing-the-whole-stack">Landing the whole stack<a href="#landing-the-whole-stack" aria-label="Link to heading 'Landing the whole stack'" class="anchor"></a></h2>
+<p>Merge it in Slath, or push the stack's top to the target:</p>
+<pre tabindex="0"><code class="language-sh">git push origin my-stack:main
+</code></pre>
+<pre tabindex="0"><code class="language-sh">jj bookmark set main -r my-stack
+jj git push --bookmark main
+</code></pre>
+<p>The merge request is then merged by whoever pushed (see
+<a href="merge-requests.html#merging-by-pushing-the-target">Merging by pushing the target</a>).
+Delete the branch when you're done; a branch pushed
+<a href="merge-requests.html#without-naming-a-branch">without naming one</a> is
+deleted by Slath:</p>
+<pre tabindex="0"><code class="language-sh">git switch main &amp;&amp; git pull origin main
+git branch -d my-stack &amp;&amp; git push origin --delete my-stack
+</code></pre>
+<pre tabindex="0"><code class="language-sh">jj bookmark delete my-stack
+jj git push --deleted
+jj new main
+</code></pre>
+<p>Working alone, that's the whole cycle: push the stack, look through it
+in Slath (or let CI check it), and land it by push, all at once or from
+the bottom.</p>
+<h2 id="stacks-from-a-fork">Stacks from a fork<a href="#stacks-from-a-fork" aria-label="Link to heading 'Stacks from a fork'" class="anchor"></a></h2>
+<p>A stack in your fork works the same: push it to your fork and open the
+merge request against the original (see
+<a href="forks.html#merge-requests-from-a-fork">Merge requests from a fork</a>). To
+take what moved on in the original, rebase the stack onto it as in
+<a href="forks.html#keeping-a-fork-up-to-date">Keeping a fork up to date</a>; the
+changes keep their identity. Maintainers of the original continue a
+fork's stack on the branch <code>mr/&lt;n&gt;</code>, with the steps above (see
+<a href="forks.html#the-branch-mrn-in-the-original">The branch <code>mr/&lt;n&gt;</code> in the original</a>).</p>
+
+<nav class="docs-pager" aria-label="Previous and next page"><a rel="prev" href="../user/projects.html">Previous: Projects</a><a rel="next" href="../user/webhooks.html">Next: Webhooks</a></nav>
+</main>
+<nav class="docs-nav" id="docs-nav" aria-label="Documentation">
+<ul>
+<li><span class="docs-nav-section">Using Slath</span>
+<ul>
+<li><a href="../user/bots.html">Bots</a></li>
+<li><a href="../user/code.html">Browsing code</a></li>
+<li><a href="../user/mcp.html">Connecting agents over MCP</a></li>
+<li><a href="../user/forks.html">Forks</a></li>
+<li><a href="../user/navigation.html">Getting around</a></li>
+<li><a href="../user/merge-requests.html">Merge requests</a></li>
+<li><a href="../user/projects.html">Projects</a></li>
+<li><a href="../user/stacks.html" aria-current="page">Stacks</a></li>
+<li><a href="../user/webhooks.html">Webhooks</a></li>
+<li><a href="../user/agents.html">Working with AI agents</a></li>
+<li><a href="../user/settings.html">Your settings</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Administration</span>
+<ul>
+<li><a href="../admin/accounts.html">Accounts and sign-in</a></li>
+<li><a href="../admin/backup.html">Backup and restore</a></li>
+<li><a href="../admin/doctor.html">Diagnosing an installation</a></li>
+<li><a href="../admin/email.html">Email</a></li>
+<li><a href="../admin/install.html">Installing Slath</a></li>
+<li><a href="../admin/appearance.html">Instance logo</a></li>
+<li><a href="../admin/push-protection.html">Push protection</a></li>
+<li><a href="../admin/repositories.html">Repositories</a></li>
+<li><a href="../admin/secrets.html">Secrets and the master key</a></li>
+<li><a href="../admin/bootstrap.html">Setting up an instance from a file</a></li>
+<li><a href="../admin/upgrading.html">Upgrading Slath</a></li>
+<li><a href="../admin/verify.html">Verifying a release</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Command line</span>
+<ul>
+<li><a href="../cli/index.html">JSON output of slath commands</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Contributing</span>
+<ul>
+<li><a href="../dev/setup.html">Developer setup</a></li>
+<li><a href="../dev/upgrades.html">Keeping upgrades safe</a></li>
+<li><a href="../dev/releasing.html">Releasing</a></li>
+</ul></li>
+<li><span class="docs-nav-section">API reference</span>
+<ul>
+<li><a href="../api/index.html">API reference</a></li>
+<li><a href="../api/bots.html">Bots</a></li>
+<li><a href="../api/issues.html">Issues</a></li>
+<li><a href="../api/merge-requests.html">Merge requests</a></li>
+<li><a href="../api/meta.html">Meta</a></li>
+<li><a href="../api/orgs.html">Orgs</a></li>
+<li><a href="../api/repos.html">Repos</a></li>
+<li><a href="../api/statuses.html">Statuses</a></li>
+<li><a href="../api/user.html">User</a></li>
+<li><a href="../api/webhooks.html">Webhooks</a></li>
+<li><a href="../api/work-orders.html">Work orders</a></li>
+</ul></li>
+</ul>
+</nav>
+</div>
+</body>
+</html>
