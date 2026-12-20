@@ -1,0 +1,64 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: CC-BY-SA-4.0
+#
+# Sample people and the storefront monorepo for the website's screenshots,
+# appended to the agent sandbox's own seed.toml (`slath admin apply`).
+# Everything here is made up; the addresses use the reserved .invalid domain.
+
+[[users]]
+username = "lin"
+email = "lin@sandbox.invalid"
+display_name = "Lin Okafor"
+password_file = "secrets/lin-password"
+
+[[users]]
+username = "sam"
+email = "sam@sandbox.invalid"
+display_name = "Sam Weller"
+password_file = "secrets/sam-password"
+
+[[users]]
+username = "noor"
+email = "noor@sandbox.invalid"
+display_name = "Noor Haddad"
+password_file = "secrets/noor-password"
+
+[[orgs]]
+name = "acme"
+owners = ["ada"]
+members = ["lin", "sam", "noor"]
+
+[[repos]]
+namespace = "acme"
+name = "storefront"
+description = "Web shop, API, and shared UI in one repository"
+collaborators = { "lin" = "write", "sam" = "maintain", "noor" = "write" }
+
+# ada sets up branch protection, which needs a repository admin.
+[[tokens]]
+name = "screenshots"
+user = "ada"
+scopes = ["repo:write"]
+repos = ["acme/storefront"]
+file = "secrets/ada-screenshots-token"
+
+[[tokens]]
+name = "screenshots"
+user = "lin"
+scopes = ["repo:write", "mrs:write"]
+repos = ["acme/storefront"]
+file = "secrets/lin-token"
+
+[[tokens]]
+name = "screenshots"
+user = "sam"
+scopes = ["repo:write", "mrs:write", "statuses:write"]
+repos = ["acme/storefront"]
+file = "secrets/sam-token"
+
+[[tokens]]
+name = "screenshots"
+user = "noor"
+scopes = ["repo:write", "mrs:write"]
+repos = ["acme/storefront"]
+file = "secrets/noor-token"
