@@ -33,8 +33,10 @@ Then open <http://localhost:8000>.
 | `assets/site.js` | Remembered choices and copy buttons |
 | `assets/icons.svg` | Lucide icon sprite |
 | `assets/fonts/` | Self-hosted fonts (Latin subset, variable weight) |
+| `assets/screenshots/` | Screenshots of Slath in light and dark, with the release they show in `VERSION` (written by `screenshots/run.sh`, not by hand) |
 | `docs/` | Documentation of each Slath release (written by the workflow below, not by hand) |
 | `.github/workflows/docs.yml` | Publishes the documentation of new Slath releases |
+| `screenshots/` | Takes the screenshots of a Slath release (see below) |
 | `CNAME`, `.nojekyll` | GitHub Pages configuration |
 
 ## Documentation
@@ -54,6 +56,35 @@ needed. The pages carry their theme with them under `_theme/`.
 
 The landing page links to `docs/latest/`, so its links work once a
 release's documentation is published.
+
+## Screenshots
+
+The landing page shows parts of three Slath pages, each in light and dark:
+a merge request with a stack of changes, one change with its facts and
+brief, and a folder of a monorepo. `screenshots/run.sh <version>` takes
+them from that release, with nothing built here:
+
+1. It downloads the release's Compose bundle and checks it like the
+   documentation: its checksum in `SHA256SUMS` and its build provenance
+   from the Slath release workflow at that tag.
+2. It starts the bundle's agent sandbox (ports 3480 and 2480), adds the
+   people of `screenshots/seed.toml`, and pushes a made-up monorepo
+   (`seed-repo.sh`), a stack of three changes made with jj
+   (`seed-stack.sh`), and a merge request with reviews, a second version,
+   briefs, and checks (`seed-mr.py`).
+3. `capture.mjs` signs in as one of the sample people and cuts each shot
+   at the edges of the page's own elements, at twice the pixel density.
+   The shots become WebP in `assets/screenshots/`, and their sizes go
+   into `index.html`.
+4. It removes the sandbox and its data.
+
+It needs Docker (or Podman, with `COMPOSE="podman compose"`), the GitHub
+CLI, Git, jj, Python 3, Node.js, OpenSSL, and cwebp:
+
+```sh
+cd screenshots && npm ci && npx playwright install --only-shell chromium && cd ..
+screenshots/run.sh 0.4.0
+```
 
 ## License
 

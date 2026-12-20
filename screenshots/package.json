@@ -1,0 +1,12 @@
+{
+  "name": "slath-org-screenshots",
+  "private": true,
+  "type": "module",
+  "description": "Screenshots of a Slath release's sandbox for slath.org",
+  "scripts": {
+    "capture": "node capture.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}
