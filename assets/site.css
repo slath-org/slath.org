@@ -348,13 +348,19 @@ code { font-size: 0.875em; }
   text-decoration: none;
 }
 .brand .logo { width: 1.5rem; height: 1.5rem; }
-/* One logo per theme: the chosen theme wins, otherwise the system's. */
+/* One logo or screenshot per theme: the chosen theme wins, otherwise the
+   system's. A hidden lazy image isn't downloaded. */
 .logo-dark,
-:root[data-theme="dark"] .logo-light { display: none; }
-:root[data-theme="dark"] .logo-dark { display: block; }
+.shot-dark,
+:root[data-theme="dark"] .logo-light,
+:root[data-theme="dark"] .shot-light { display: none; }
+:root[data-theme="dark"] .logo-dark,
+:root[data-theme="dark"] .shot-dark { display: block; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .logo-light { display: none; }
-  :root:not([data-theme="light"]) .logo-dark { display: block; }
+  :root:not([data-theme="light"]) .logo-light,
+  :root:not([data-theme="light"]) .shot-light { display: none; }
+  :root:not([data-theme="light"]) .logo-dark,
+  :root:not([data-theme="light"]) .shot-dark { display: block; }
 }
 /* The bar is one row at every width: below 40 rem the places move into a
    menu, a disclosure that opens without scripts too. */
@@ -585,6 +591,52 @@ main > section + section { border-top: var(--border-width) solid var(--border); 
 }
 @media (min-width: 64rem) {
   .tile-plain { padding-inline-end: var(--tile-padding); }
+}
+
+/* A tile with its text beside a screenshot, which goes below the text on
+   narrow screens. The reverse variant puts the screenshot first. */
+.tile-split {
+  display: grid;
+  gap: var(--gap-groups);
+  align-items: start;
+}
+.tile-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-items);
+}
+.tile-text > header {
+  display: grid;
+  gap: var(--gap-below-h3);
+}
+.tile-text > p,
+.tile-text > header > p { color: var(--text-secondary); }
+@media (min-width: 64rem) {
+  .tile-split { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .tile-split-reverse { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  .tile-split-reverse > .shot { order: -1; }
+}
+
+/* A screenshot of Slath, framed like the page it was cut from, and a link
+   to the image at full size. */
+.shot {
+  display: grid;
+  gap: var(--gap-inline);
+  margin: 0;
+  min-width: 0;
+}
+.shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.shot-light { display: block; }
+.shot a { border-radius: var(--radius-sm); }
+.shot figcaption {
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
 }
 
 /* What a tile is for: an icon and the audience, above its heading */

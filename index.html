@@ -302,11 +302,28 @@ sudo slath setup --public-url https://git.example.org \
           <p>Slath 0.4 covers the daily work of a team: code, merge requests and stacks, reviews, forks, issues, and the agents and bots that help with them.</p>
         </div>
         <div class="bento">
+          <article class="tile tile-split span-6">
+            <div class="tile-text">
+              <header>
+                <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#git-pull-request"/></svg>For reviewers</p>
+                <h3>Stacks, reviewed change by change</h3>
+                <p>Push a stack of commits with Git or jj, and each commit becomes a change of the merge request with a history of its own. After a rebase or an amend, you see which changes are new, updated, or unchanged, and review only what changed since you looked.</p>
+              </header>
+              <p>Approve the changes you've read, land the bottom of a stack while the rest waits for review, or merge by pushing the target branch yourself. The page opens with what decides the merge: one headline, the reason, and your next step.</p>
+              <a class="more" href="docs/latest/user/stacks.html">Stacks guide<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"/></svg></a>
+            </div>
+            <figure class="shot">
+              <a class="shot-light" href="assets/screenshots/stack-light.webp"><img src="assets/screenshots/stack-light.webp" width="2252" height="1530" loading="lazy" alt="A merge request with three changes. Its readiness card says Approval required, with the missing approvals, and the stack lists each change as updated or unchanged since the last push."></a>
+              <a class="shot-dark" href="assets/screenshots/stack-dark.webp"><img src="assets/screenshots/stack-dark.webp" width="2252" height="1530" loading="lazy" alt="A merge request with three changes. Its readiness card says Approval required, with the missing approvals, and the stack lists each change as updated or unchanged since the last push."></a>
+              <figcaption>A merge request of three changes after a second push (sample data)</figcaption>
+            </figure>
+          </article>
+
           <article class="tile span-4">
             <header>
-              <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#git-pull-request"/></svg>For reviewers</p>
-              <h3>Merge requests that follow each change</h3>
-              <p>Every push to a merge request is a new revision. Slath matches each commit to the change it belongs to, so after a rebase or an amend you see what changed since your review, not the whole diff again. Approvals stay when a rebase keeps every patch and go stale when the content changes.</p>
+              <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#git-branch"/></svg>For Git and jj users</p>
+              <h3>One workflow for both tools</h3>
+              <p>A team can mix Git and <a href="https://docs.jj-vcs.dev/">Jujutsu</a> freely. Slath recognizes a change by its jj change ID, a <code>Change-Id</code> trailer, an identical patch, or similar content, so nobody installs hooks, adds trailers, or configures a client.</p>
             </header>
             <figure class="code">
               <figcaption>What Git and jj print after a push</figcaption>
@@ -315,57 +332,58 @@ sudo slath setup --public-url https://git.example.org \
 <span class="muted">remote:</span> slath:   kxyoplmt unchanged           Log each delivery attempt
 <span class="muted">remote:</span> slath:   tqsnmvxu new                 Document the retry limits</code></pre>
             </figure>
-            <p>The page opens with what decides the merge: one headline, the reason, and your next step. Review threads, suggestions you can apply, required checks with their reporters, and merge when ready are all there.</p>
-            <a class="more" href="docs/latest/user/merge-requests.html">Merge requests guide<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"/></svg></a>
-          </article>
-
-          <article class="tile span-2">
-            <header>
-              <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#git-branch"/></svg>For Git and jj users</p>
-              <h3>One workflow for both tools</h3>
-              <p>A team can mix Git and <a href="https://docs.jj-vcs.dev/">Jujutsu</a> freely. Slath recognizes a change by its jj change ID, a <code>Change-Id</code> trailer, an identical patch, or similar content, so nobody installs hooks, adds trailers, or configures a client.</p>
-            </header>
             <p>A change looks the same whichever tool made it. Commands on the page follow the tool you use, and every guide shows Git and jj side by side.</p>
-            <a class="more" href="docs/latest/user/merge-requests.html">Working with changes<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"/></svg></a>
+            <a class="more" href="docs/latest/user/merge-requests.html#working-with-git-or-jj">Working with Git or jj<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"/></svg></a>
           </article>
 
-          <article class="tile">
-            <header>
-              <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#git-fork"/></svg>For contributors</p>
-              <h3>Forks without friction</h3>
-              <p>Fork a repository, keep it in sync, and open a merge request into the original. Maintainers can push fixes to your branch unless you turn that off, with Git or jj.</p>
-            </header>
-            <a class="more" href="docs/latest/user/forks.html">Forks guide<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"/></svg></a>
-          </article>
+          <div class="span-2 stack">
+            <article class="tile">
+              <header>
+                <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#git-fork"/></svg>For contributors</p>
+                <h3>Forks without friction</h3>
+                <p>Fork a repository, keep it in sync, and open a merge request into the original. Maintainers can push fixes to your branch unless you turn that off, with Git or jj.</p>
+              </header>
+              <a class="more" href="docs/latest/user/forks.html">Forks guide<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"/></svg></a>
+            </article>
+            <article class="tile">
+              <header>
+                <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#server"/></svg>For administrators</p>
+                <h3>Update by restarting</h3>
+                <p>Install the new version and restart. Slath checks the installation, backs it up, and migrates, or refuses to start and changes nothing when it can't update safely. Daily backups and <code>slath doctor</code> keep it healthy.</p>
+              </header>
+              <a class="more" href="docs/latest/admin/upgrading.html">Upgrading guide<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"/></svg></a>
+            </article>
+          </div>
 
-          <article class="tile">
-            <header>
-              <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#server"/></svg>For administrators</p>
-              <h3>Update by restarting</h3>
-              <p>Install the new version and restart. Slath checks the installation, backs it up, and migrates, or refuses to start and changes nothing when it can't update safely. Daily backups and <code>slath doctor</code> keep it healthy.</p>
-            </header>
-            <a class="more" href="docs/latest/admin/upgrading.html">Upgrading guide<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"/></svg></a>
-          </article>
-
-          <article class="tile">
-            <header>
-              <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#shield-check"/></svg>For security teams</p>
-              <h3>Boundaries you can check</h3>
-              <p>SSH logins run as their own system user that never reaches the database, keys, or repositories. Push protection rejects secrets before they're stored. Releases are signed with Sigstore and carry their build provenance.</p>
-            </header>
-            <a class="more" href="docs/latest/admin/push-protection.html">Push protection<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"/></svg></a>
+          <article class="tile tile-split tile-split-reverse span-6">
+            <div class="tile-text">
+              <header>
+                <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#list-checks"/></svg>For reviewers of large changes</p>
+                <h3>Facts first, then the author's claims</h3>
+                <p>Slath computes facts from Git for every change: its size, the path classes it touches, such as migrations or CI workflows, changed dependencies and lockfiles, deleted tests, binaries, and possible secrets.</p>
+              </header>
+              <p>Authors and agents add a brief: what the change is for, what it changes, its risks and gaps, and how it was checked, with items that point at the diff. Slath shows a brief as the author's claim, never as a fact, and says which changed hunks none of its items points at.</p>
+              <p>Branch protection builds on the facts: review tiers choose the approvals each change needs, owners named in <code>OWNERS.toml</code> files approve their areas, and a path class such as migrations can need an approval from named people.</p>
+              <a class="more" href="docs/latest/user/merge-requests.html#facts">Facts and review<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"/></svg></a>
+            </div>
+            <figure class="shot">
+              <a class="shot-light" href="assets/screenshots/change-light.webp"><img src="assets/screenshots/change-light.webp" width="2252" height="1454" loading="lazy" alt="One change of a merge request in its second version. Beside it, its checks, its facts with the path class migration, and the stack. Below, the author's brief with its coverage of the changed hunks and its motivation."></a>
+              <a class="shot-dark" href="assets/screenshots/change-dark.webp"><img src="assets/screenshots/change-dark.webp" width="2252" height="1454" loading="lazy" alt="One change of a merge request in its second version. Beside it, its checks, its facts with the path class migration, and the stack. Below, the author's brief with its coverage of the changed hunks and its motivation."></a>
+              <figcaption>A change with its versions, facts, and brief (sample data)</figcaption>
+            </figure>
           </article>
 
           <article class="tile span-3">
             <header>
               <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#bot"/></svg>For teams with AI agents</p>
               <h3>Agents propose, people merge</h3>
-              <p>Slath runs no agents and no models. It gives the agents you run an identity of their own and only the access they need.</p>
+              <p>Slath runs no agents and no models. It gives the agents you run an identity of their own, one task at a time, and only the access they need.</p>
             </header>
             <ul class="facts">
-              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg><span><strong>One bot per agent,</strong> with tokens for named repositories that expire after 30 days.</span></li>
-              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg><span><strong>Sensitive paths</strong> such as CI workflows and <code>AGENTS.md</code> are off limits to bots.</span></li>
-              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg><span><strong>A bot's merge request iterates quietly</strong> and asks for review once its checks pass.</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg><span><strong>Work orders</strong> delegate an issue to a bot with a goal and limits. Its token is for that task only, and it pushes only its own branches.</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg><span><strong>Instructions</strong> such as <code>AGENTS.md</code> come from the target branch, never from the merge request the agent works on.</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg><span><strong>MCP</strong> at <code>/api/mcp</code> lets agents read and write with the same checks as the API.</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg><span><strong>One person answers</strong> for every merge request, and AI involvement shows what Slath saw apart from what was claimed.</span></li>
               <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg><span><strong>Stopping a bot</strong> revokes all its credentials at once.</span></li>
             </ul>
             <a class="more" href="docs/latest/user/agents.html">Working with AI agents<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"/></svg></a>
@@ -378,14 +396,45 @@ sudo slath setup --public-url https://git.example.org \
               <p>A REST API with a reference for every endpoint, so your CI and tools connect without plugins.</p>
             </header>
             <ul class="facts">
-              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg><span><strong>Webhooks</strong> for pushes, merge requests, reviews, issues, and statuses, signed and retried.</span></li>
-              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg><span><strong>Commit statuses</strong> that branch protection can require, with line annotations shown as findings.</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg><span><strong>Webhooks</strong> for pushes, merge requests, reviews, issues, statuses, and work orders, signed and retried.</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg><span><strong>Commit statuses</strong> that branch protection can require, for the projects or paths they test, with line annotations shown as findings.</span></li>
               <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg><span><strong><code>slath admin apply</code></strong> sets up users, organizations, bots, and repositories from a file.</span></li>
             </ul>
             <a class="more" href="docs/latest/api/">API reference<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"/></svg></a>
           </article>
 
-          <article class="tile span-6">
+          <article class="tile tile-split span-6">
+            <div class="tile-text">
+              <header>
+                <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#folder-tree"/></svg>For monorepos</p>
+                <h3>One repository, many projects</h3>
+                <p>Slath finds the projects in Cargo, pnpm, uv, and Go workspaces, or you name them in <code>.slath/projects.toml</code>. Each project has a page with its owners, recent commits, open merge requests, and issues.</p>
+              </header>
+              <ul class="facts">
+                <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg><span><strong>Every folder</strong> shows its README and the commit that last changed each entry, and Find file searches below it.</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg><span><strong>Owners per folder</strong> are asked to review when a merge request touches their area.</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg><span><strong>Required checks</strong> can apply only to the projects or paths they test.</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg><span><strong>Tag rules</strong> per pattern, such as <code>web@*</code>, for releases per project.</span></li>
+              </ul>
+              <a class="more" href="docs/latest/user/projects.html">Projects guide<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"/></svg></a>
+            </div>
+            <figure class="shot">
+              <a class="shot-light" href="assets/screenshots/folder-light.webp"><img src="assets/screenshots/folder-light.webp" width="2252" height="1488" loading="lazy" alt="The folder apps/web of a monorepo: each file and folder with the commit that last changed it and when, the Find file and History buttons, and the folder's own README below."></a>
+              <a class="shot-dark" href="assets/screenshots/folder-dark.webp"><img src="assets/screenshots/folder-dark.webp" width="2252" height="1488" loading="lazy" alt="The folder apps/web of a monorepo: each file and folder with the commit that last changed it and when, the Find file and History buttons, and the folder's own README below."></a>
+              <figcaption>A project's folder with its last changes and README (sample data)</figcaption>
+            </figure>
+          </article>
+
+          <article class="tile span-3">
+            <header>
+              <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#shield-check"/></svg>For security teams</p>
+              <h3>Boundaries you can check</h3>
+              <p>SSH logins run as their own system user that never reaches the database, keys, or repositories. Push protection rejects secrets before they're stored. Releases are signed with Sigstore and carry their build provenance.</p>
+            </header>
+            <a class="more" href="docs/latest/admin/push-protection.html">Push protection<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"/></svg></a>
+          </article>
+
+          <article class="tile span-3">
             <header>
               <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#layers"/></svg>For everyone who runs it</p>
               <h3>Small, and self-contained</h3>

@@ -16,3 +16,9 @@ SPDX-License-Identifier = "OFL-1.1"
 path = ["CNAME", ".nojekyll"]
 SPDX-FileCopyrightText = "2026 Erich Seifert <dev@erichseifert.de>"
 SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+# Screenshots of Slath with made-up sample data, taken by screenshots/run.sh.
+[[annotations]]
+path = ["assets/screenshots/*.webp", "assets/screenshots/VERSION"]
+SPDX-FileCopyrightText = "2026 Erich Seifert <dev@erichseifert.de>"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
