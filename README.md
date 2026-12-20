@@ -37,6 +37,7 @@ Then open <http://localhost:8000>.
 | `docs/` | Documentation of each Slath release (written by the workflow below, not by hand) |
 | `.github/workflows/docs.yml` | Publishes the documentation of new Slath releases |
 | `screenshots/` | Takes the screenshots of a Slath release (see below) |
+| `.github/workflows/screenshots.yml` | Takes the screenshots of new Slath releases and opens a pull request |
 | `CNAME`, `.nojekyll` | GitHub Pages configuration |
 
 ## Documentation
@@ -85,6 +86,15 @@ CLI, Git, jj, Python 3, Node.js, OpenSSL, and cwebp:
 cd screenshots && npm ci && npx playwright install --only-shell chromium && cd ..
 screenshots/run.sh 0.4.0
 ```
+
+Every day, `.github/workflows/screenshots.yml` does the same for the
+newest release when `assets/screenshots/VERSION` shows an older one, and
+pushes the result to the branch `screenshots/v<version>` with a pull
+request. Look at every shot in both themes before merging it: a page
+that changed may need new cuts in `capture.mjs` or other sample data.
+When the repository doesn't let workflows open pull requests, the run
+links to the branch's comparison instead. Start it by hand under
+**Actions → Screenshots** to take the screenshots of any release.
 
 ## License
 
