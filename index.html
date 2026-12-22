@@ -116,7 +116,7 @@
             <header>
               <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#info"/></svg>Limits</p>
               <h3>Not a fit yet</h3>
-              <p>If you need CI built in, use Slath with an external CI that reports commit statuses until Slath's own CI arrives. Slath doesn't federate, has no package registry, Git LFS, or wikis, and runs as one instance, not as a highly available cluster.</p>
+              <p>If you need CI built in, use Slath with an external CI that reports commit statuses until Slath's own CI arrives. Slath doesn't federate, has no package registry, Git LFS, or wikis yet, and runs as one instance, not as a highly available cluster.</p>
             </header>
           </div>
         </div>
@@ -539,28 +539,26 @@ sudo slath setup --public-url https://git.example.org \
                 <h3>Slath 0.5: CI</h3>
               </header>
               <ul class="facts">
-                <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>Workflows in the GitHub Actions syntax, run by act_runner on separate machines, in containers or on hosts</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>Workflows in the GitHub Actions syntax, run by Gitea Runner on separate machines, in containers or on hosts</span></li>
                 <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>A merge queue that tests the exact commits that will land</span></li>
                 <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>For monorepos: CI only for the affected projects, queue lanes, and batches that find the failing change</span></li>
                 <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>Approval before CI runs for outside contributions, and triage for them</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>Agents that run in CI, each on its work order</span></li>
                 <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>Release pages with notes and files, code search, and private security reports</span></li>
               </ul>
-              <p>From this release on, Slath is developed on Slath.</p>
+              <p>After this release, development moves to Slath's own instance.</p>
             </div>
             <div class="tile">
               <header>
                 <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg>Then</p>
-                <h3>Slath 0.9: release candidate</h3>
+                <h3>Slath 0.6: wikis and imports</h3>
               </header>
               <ul class="facts">
-                <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>Export of all data, with briefs and audit events</span></li>
-                <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>An external security review, and performance and robustness work</span></li>
-                <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>MCP tools that write, with a person's approval for sensitive steps</span></li>
-                <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>Who and what wrote each line, in blame</span></li>
-                <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>Changes across many projects of a monorepo at once</span></li>
-                <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>The interface in four more languages, with right-to-left support</span></li>
-                <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>A converter for projects coming from GitHub</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>Wikis next to the code, edited in the browser or with Git and jj</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>Converters for projects from GitHub, GitLab, Gitea, and Forgejo: issues, merge requests, releases, and wikis, with a report of what was left out</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>Export of a project's data, with briefs and audit events, and import into another Slath</span></li>
               </ul>
+              <p>It's the first release made on Slath's own instance.</p>
             </div>
           </div>
         </div>
@@ -568,25 +566,43 @@ sudo slath setup --public-url https://git.example.org \
           <div class="tile span-3">
             <header>
               <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg>Then</p>
-              <h3>Slath 1.0: stable</h3>
+              <h3>Slath 0.9: release candidate</h3>
             </header>
             <ul class="facts">
-              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>Stable interfaces: the API, MCP tools, repository files, the export format, and the command line</span></li>
-              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>Every test on the signed release artifacts</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>An external security review, and performance and robustness work</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>MCP tools for sensitive steps, with a person's approval</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>Who and what wrote each line, in blame</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>A record of each merge: its checks, its approvals, and who is accountable</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>Changes across many projects of a monorepo at once</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>New repositories with SHA-256 object IDs, if you want them</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>The interface in four more languages, with right-to-left support</span></li>
             </ul>
           </div>
-          <div class="tile span-3">
-            <header>
-              <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg>Later</p>
-              <h3>After 1.0</h3>
-            </header>
-            <ul class="facts">
-              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>Packages for Linux distributions, Git LFS, a wiki, pull mirrors, and a package registry</span></li>
-              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>Importers from GitLab, Gitea, and Forgejo</span></li>
-              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>Diffs that understand the syntax of the code</span></li>
-              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>Federation with <a href="https://forgefed.org/">ForgeFed</a>, as experiments in 2.x</span></li>
-            </ul>
-            <a class="more" href="https://github.com/slath-org/slath/issues">Discuss the plans in the issue tracker<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#external-link"/></svg></a>
+          <div class="span-3 stack">
+            <div class="tile">
+              <header>
+                <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg>Then</p>
+                <h3>Slath 1.0: stable</h3>
+              </header>
+              <ul class="facts">
+                <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>Stable interfaces: the API, MCP tools, repository files, the export format, and the command line</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>Every test on the signed release artifacts</span></li>
+              </ul>
+            </div>
+            <div class="tile">
+              <header>
+                <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg>Later</p>
+                <h3>After 1.0</h3>
+              </header>
+              <ul class="facts">
+                <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>Packages for Linux distributions, pull mirrors, and a package registry</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>Git LFS, once jj supports it</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>Diffs that understand the syntax of the code</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>Conversion of existing repositories to SHA-256</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><span>Federation with <a href="https://forgefed.org/">ForgeFed</a>, as experiments in 2.x</span></li>
+              </ul>
+              <a class="more" href="https://github.com/slath-org/slath/issues">Discuss the plans in the issue tracker<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#external-link"/></svg></a>
+            </div>
           </div>
         </div>
       </div>
