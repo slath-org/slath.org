@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Releasing · Slath 0.4.0 documentation</title>
+<title>Releasing · Slath 0.4.1 documentation</title>
 <link rel="stylesheet" href="../_theme/tokens.css">
 <link rel="stylesheet" href="../_theme/docs.css">
 <link rel="icon" type="image/svg+xml" href="../_theme/logo-light.svg" media="(prefers-color-scheme: light)">
@@ -18,7 +18,7 @@
 <header class="docs-header">
   <a class="docs-home" href="../index.html"><img class="docs-logo docs-logo-light" src="../_theme/logo-light.svg" alt="" width="24" height="24"><img class="docs-logo docs-logo-dark" src="../_theme/logo-dark.svg" alt="" width="24" height="24">Slath documentation</a>
   <a class="docs-contents-link" href="#docs-nav">Contents</a>
-  <p class="docs-version"><a href="../../versions.html" data-versions="../../versions.json" data-current="0.4.0">Version 0.4.0: other versions</a></p>
+  <p class="docs-version"><a href="../../versions.html" data-versions="../../versions.json" data-current="0.4.1">Version 0.4.1: other versions</a></p>
 </header>
 <div class="docs-layout">
 <main id="content" class="docs-content">
@@ -109,6 +109,11 @@ release. Never reuse a tag after a failed run; delete that pre-release
 and tag the next candidate.</p>
 </li>
 <li>
+<p>Take the documentation's screenshots again (<code>just docs-screenshots</code>,
+see <a href="setup.html#screenshots">Screenshots</a>) once the release's pages are
+final, and look at each one in both themes before committing them.</p>
+</li>
+<li>
 <p>Finish <code>upgrade-notes/X.Y.Z.toml</code> and the CHANGELOG section, bump the
 workspace version and <code>SLATH_VERSION</code>'s default in
 <code>deploy/compose/compose.yml</code> and <code>deploy/compose/agent-sandbox/compose.yml</code>, and add the release's shipped
@@ -118,71 +123,95 @@ configurations to <code>tests/fixtures/config/</code> and its schema fixture
 </ul>
 <p>After the workflow:</p>
 <ul>
+<li>Replace the release's text, which the workflow fills with the
+qualification report (also attached as <code>report.md</code>), with a
+description in the form of the previous releases': a summary line,
+highlights and security changes from the CHANGELOG section, how to
+update (with the actions from <code>upgrade-notes/X.Y.Z.toml</code> most likely
+to matter and a link to the upgrade guide's section), what isn't there
+yet, the qualification counts from the report, and the image index
+for verifying (<code>gh release edit vX.Y.Z --notes-file …</code>).</li>
 <li>Download the run's JUnit artifacts (<code>gh run download &lt;run&gt;</code>) and check
 the milestone's conformance gate with <code>python3 scripts/conformance_report.py --cases docs/CONFORMANCE.md --junit … --gate M&lt;n&gt;</code>, one <code>--junit</code> per <code>junit-*/junit.xml</code> (the cases file isn't in
 the repository, so CI can't).</li>
+<li>The website takes its screenshots of the release from the published
+agent sandbox within a day (<code>.github/workflows/screenshots.yml</code> in
+slath-org/slath.org, or at once under <strong>Actions → Screenshots</strong>) and
+pushes them to the branch <code>screenshots/v&lt;version&gt;</code> with a pull request.
+Look at each shot in light and dark before merging it.</li>
 <li>Someone other than the release author installs from the published
 artifacts on both profiles, restores a backup, updates from a previous
 build, and checks the SSH boundary; the results go into the release
 notes.</li>
 </ul>
 
-<nav class="docs-pager" aria-label="Previous and next page"><a rel="prev" href="../dev/upgrades.html">Previous: Keeping upgrades safe</a><a rel="next" href="../api/index.html">Next: API reference</a></nav>
+<nav class="docs-pager" aria-label="Previous and next page"><a rel="prev" href="../dev/upgrades.html">Previous: Keeping upgrades safe</a></nav>
 </main>
 <nav class="docs-nav" id="docs-nav" aria-label="Documentation">
 <ul>
-<li><span class="docs-nav-section">Using Slath</span>
+<li><span class="docs-nav-section">Evaluate</span>
 <ul>
-<li><a href="../user/bots.html">Bots</a></li>
-<li><a href="../user/code.html">Browsing code</a></li>
-<li><a href="../user/mcp.html">Connecting agents over MCP</a></li>
-<li><a href="../user/forks.html">Forks</a></li>
-<li><a href="../user/navigation.html">Getting around</a></li>
-<li><a href="../user/merge-requests.html">Merge requests</a></li>
-<li><a href="../user/projects.html">Projects</a></li>
-<li><a href="../user/stacks.html">Stacks</a></li>
-<li><a href="../user/webhooks.html">Webhooks</a></li>
-<li><a href="../user/agents.html">Working with AI agents</a></li>
-<li><a href="../user/settings.html">Your settings</a></li>
+<li><a href="../start/evaluating.html">Evaluating Slath</a></li>
 </ul></li>
-<li><span class="docs-nav-section">Administration</span>
+<li><span class="docs-nav-section">Install</span>
 <ul>
-<li><a href="../admin/accounts.html">Accounts and sign-in</a></li>
-<li><a href="../admin/backup.html">Backup and restore</a></li>
-<li><a href="../admin/doctor.html">Diagnosing an installation</a></li>
-<li><a href="../admin/email.html">Email</a></li>
 <li><a href="../admin/install.html">Installing Slath</a></li>
-<li><a href="../admin/appearance.html">Instance logo</a></li>
-<li><a href="../admin/push-protection.html">Push protection</a></li>
-<li><a href="../admin/repositories.html">Repositories</a></li>
-<li><a href="../admin/secrets.html">Secrets and the master key</a></li>
-<li><a href="../admin/bootstrap.html">Setting up an instance from a file</a></li>
-<li><a href="../admin/upgrading.html">Upgrading Slath</a></li>
 <li><a href="../admin/verify.html">Verifying a release</a></li>
 </ul></li>
-<li><span class="docs-nav-section">Command line</span>
+<li><span class="docs-nav-section">Set up</span>
+<ul>
+<li><a href="../admin/bootstrap.html">Setting up an instance from a file</a></li>
+<li><a href="../admin/accounts.html">Accounts and sign-in</a></li>
+<li><a href="../admin/email.html">Email</a></li>
+<li><a href="../admin/repositories.html">Repositories</a></li>
+<li><a href="../admin/push-protection.html">Push protection</a></li>
+<li><a href="../admin/secrets.html">Secrets and the master key</a></li>
+<li><a href="../admin/appearance.html">Instance logo</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Use</span>
+<ul>
+<li><a href="../user/navigation.html">Getting around</a></li>
+<li><a href="../user/settings.html">Your settings</a></li>
+<li><a href="../user/code.html">Browsing code</a></li>
+<li><a href="../user/merge-requests.html">Merge requests</a></li>
+<li><a href="../user/stacks.html">Stacks</a></li>
+<li><a href="../user/forks.html">Forks</a></li>
+<li><a href="../user/projects.html">Projects</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Automate</span>
+<ul>
+<li><a href="../user/bots.html">Bots</a></li>
+<li><a href="../user/webhooks.html">Webhooks</a></li>
+<li><a href="../user/agents.html">Working with AI agents</a></li>
+<li><a href="../user/mcp.html">Connecting agents over MCP</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Operate</span>
+<ul>
+<li><a href="../admin/doctor.html">Diagnosing an installation</a></li>
+<li><a href="../admin/backup.html">Backup and restore</a></li>
+<li><a href="../admin/upgrading.html">Upgrading Slath</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Reference</span>
 <ul>
 <li><a href="../cli/index.html">JSON output of slath commands</a></li>
+<li><a href="../api/index.html">API reference</a></li>
+<li><a href="../api/meta.html">Meta</a></li>
+<li><a href="../api/user.html">User</a></li>
+<li><a href="../api/bots.html">Bots</a></li>
+<li><a href="../api/orgs.html">Orgs</a></li>
+<li><a href="../api/repos.html">Repos</a></li>
+<li><a href="../api/issues.html">Issues</a></li>
+<li><a href="../api/merge-requests.html">Merge requests</a></li>
+<li><a href="../api/statuses.html">Statuses</a></li>
+<li><a href="../api/webhooks.html">Webhooks</a></li>
+<li><a href="../api/work-orders.html">Work orders</a></li>
 </ul></li>
-<li><span class="docs-nav-section">Contributing</span>
+<li><span class="docs-nav-section">Contribute</span>
 <ul>
+<li><a href="../dev/architecture.html">Architecture</a></li>
 <li><a href="../dev/setup.html">Developer setup</a></li>
 <li><a href="../dev/upgrades.html">Keeping upgrades safe</a></li>
 <li><a href="../dev/releasing.html" aria-current="page">Releasing</a></li>
-</ul></li>
-<li><span class="docs-nav-section">API reference</span>
-<ul>
-<li><a href="../api/index.html">API reference</a></li>
-<li><a href="../api/bots.html">Bots</a></li>
-<li><a href="../api/issues.html">Issues</a></li>
-<li><a href="../api/merge-requests.html">Merge requests</a></li>
-<li><a href="../api/meta.html">Meta</a></li>
-<li><a href="../api/orgs.html">Orgs</a></li>
-<li><a href="../api/repos.html">Repos</a></li>
-<li><a href="../api/statuses.html">Statuses</a></li>
-<li><a href="../api/user.html">User</a></li>
-<li><a href="../api/webhooks.html">Webhooks</a></li>
-<li><a href="../api/work-orders.html">Work orders</a></li>
 </ul></li>
 </ul>
 </nav>

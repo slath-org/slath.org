@@ -1,0 +1,207 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de> -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Getting around · Slath 0.4.1 documentation</title>
+<link rel="stylesheet" href="../_theme/tokens.css">
+<link rel="stylesheet" href="../_theme/docs.css">
+<link rel="icon" type="image/svg+xml" href="../_theme/logo-light.svg" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/svg+xml" href="../_theme/logo-dark.svg" media="(prefers-color-scheme: dark)">
+<script src="../_theme/docs.js" defer></script>
+</head>
+<body>
+<a class="docs-skip" href="#content">Skip to the content</a>
+<header class="docs-header">
+  <a class="docs-home" href="../index.html"><img class="docs-logo docs-logo-light" src="../_theme/logo-light.svg" alt="" width="24" height="24"><img class="docs-logo docs-logo-dark" src="../_theme/logo-dark.svg" alt="" width="24" height="24">Slath documentation</a>
+  <a class="docs-contents-link" href="#docs-nav">Contents</a>
+  <p class="docs-version"><a href="../../versions.html" data-versions="../../versions.json" data-current="0.4.1">Version 0.4.1: other versions</a></p>
+</header>
+<div class="docs-layout">
+<main id="content" class="docs-content">
+<h1 id="getting-around">Getting around<a href="#getting-around" aria-label="Link to heading 'Getting around'" class="anchor"></a></h1>
+<h2 id="your-work">Your work<a href="#your-work" aria-label="Link to heading 'Your work'" class="anchor"></a></h2>
+<p>Once you're signed in, Slath starts on <strong>Your work</strong>: what waits on you,
+in three groups, the most urgent first.</p>
+<ul>
+<li><strong>Review requests</strong>: open merge requests asking for your review,
+directly or through one of your teams.</li>
+<li><strong>Your merge requests</strong>: your open merge requests, ready to merge
+first, then those blocked, then those waiting.</li>
+<li><strong>Assigned issues</strong>: open issues assigned to you.</li>
+</ul>
+<figure class="shot"><a class="shot-light" href="images/your-work-light.webp"><img src="images/your-work-light.webp" alt="Your work for Sam: a review request that is ready to merge, Sam&#39;s own draft merge request, which waits, no assigned issues, and the repository Sam opened lately." width="1040" height="552" loading="lazy" decoding="async"></a><a class="shot-dark" href="images/your-work-dark.webp"><img src="images/your-work-dark.webp" alt="Your work for Sam: a review request that is ready to merge, Sam&#39;s own draft merge request, which waits, no assigned issues, and the repository Sam opened lately." width="1040" height="552" loading="lazy" decoding="async"></a><figcaption>Your work: review requests, your merge requests, and assigned issues</figcaption></figure>
+<p>Each group of merge requests has a readiness bar: green for ready, red for
+blocked, gray for waiting, with the count of each next to it, and the first
+ten of each group show. The tabs beside <strong>Overview</strong> hold the full lists,
+paged: <strong>Review requests</strong>, <strong>Merge requests</strong> (yours), and <strong>Issues</strong>
+(assigned to you); the merge request lists are grouped by readiness, ready
+to merge first. Each row
+says in words what its icon shows, such as "Ready to merge" or "2 of 3
+checks failed". Next to the groups, <strong>Starred</strong> and <strong>Recent</strong> list the
+repositories you starred and those you opened lately; only you see them.
+A repository you can no longer read drops off the page and its lists.</p>
+<figure class="shot"><a class="shot-light" href="images/merge-request-list-light.webp"><img src="images/merge-request-list-light.webp" alt="The open merge requests of acme/storefront in three groups: one ready to merge, one waiting for an approval, and a draft." width="1040" height="549" loading="lazy" decoding="async"></a><a class="shot-dark" href="images/merge-request-list-dark.webp"><img src="images/merge-request-list-dark.webp" alt="The open merge requests of acme/storefront in three groups: one ready to merge, one waiting for an approval, and a draft." width="1040" height="549" loading="lazy" decoding="async"></a><figcaption>A repository&#39;s merge requests, grouped by readiness</figcaption></figure>
+<p>Through the API, <code>GET /api/v1/user/merge-requests</code> lists your open merge
+requests (<code>?role=reviewer</code> those asking for your review), and
+<code>GET /api/v1/user/issues</code> the open issues assigned to you, in the same
+order; tokens need <code>user:read</code>, and <code>repo:read</code> for private and internal
+repositories.</p>
+<p><strong>Explore</strong>, the list of every repository you can see, is in the side
+menu, at <code>/-/explore</code>. Without an account, Slath starts on Explore.</p>
+<h2 id="the-top-bar">The top bar<a href="#the-top-bar" aria-label="Link to heading 'The top bar'" class="anchor"></a></h2>
+<p>The bar at the top of every page holds:</p>
+<ul>
+<li><strong>Search or jump to…</strong> (<strong>Ctrl+K</strong>, <strong>⌘K</strong> on a Mac): find any of the
+page's actions by name, or search for what you typed: it's the last
+entry, and Enter takes it when nothing else matches. Without scripts,
+it opens the search page. On phones it shows as a magnifier.</li>
+<li><strong>Review requests</strong> and <strong>Notifications</strong>, each with a count: merge
+requests waiting for your review, and unread notifications. Above 99,
+the count shows as 99+.</li>
+<li>Your picture, which opens the account menu: your profile,
+<strong>Settings</strong>, <strong>Admin</strong> for administrators, the appearance (theme and
+density), and <strong>Sign out</strong>. Signed out, the bar has the appearance
+menu and <strong>Sign in</strong> instead.</li>
+</ul>
+<h2 id="switching-repositories">Switching repositories<a href="#switching-repositories" aria-label="Link to heading 'Switching repositories'" class="anchor"></a></h2>
+<p>The name at the top of the side menu, such as a repository's
+<code>owner / name</code>, opens the switcher: <strong>Go to</strong> the repository's front page,
+your <strong>Starred</strong> and <strong>Recent</strong> repositories, and <strong>All repositories</strong>
+(Explore). The palette (<strong>Ctrl+K</strong>) lists the same repositories, so you
+can type part of a name and press Enter. Without scripts, the switcher
+offers <strong>Your work</strong> and <strong>All repositories</strong>, which list them.</p>
+<h2 id="the-path-line">The path line<a href="#the-path-line" aria-label="Link to heading 'The path line'" class="anchor"></a></h2>
+<p>On a page inside a repository area, such as a merge request, an issue, a
+commit, a project, a file, or a webhook, a line above the heading names
+the levels in between: <strong>Merge requests</strong> on a merge request, <strong>Issues</strong>
+and the issue's number while you edit it, the folders above a file. Each is a link back. A long name is cut, with the whole name in
+its tooltip. On phones only the nearest level shows, as a back link.</p>
+<h2 id="go-to-keys">Go to keys<a href="#go-to-keys" aria-label="Link to heading 'Go to keys'" class="anchor"></a></h2>
+<p>Press <strong>g</strong>, then within a moment a second key, to go to a place:</p>
+<div class="docs-table" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Keys</th>
+<th>Goes to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>g</strong> <strong>r</strong></td>
+<td>Your review requests</td>
+</tr>
+<tr>
+<td><strong>g</strong> <strong>n</strong></td>
+<td>Your notifications</td>
+</tr>
+<tr>
+<td><strong>g</strong> <strong>c</strong></td>
+<td>The repository's code (in a repository)</td>
+</tr>
+<tr>
+<td><strong>g</strong> <strong>i</strong></td>
+<td>The repository's issues (in a repository)</td>
+</tr>
+<tr>
+<td><strong>g</strong> <strong>m</strong></td>
+<td>The repository's merge requests (in a repository)</td>
+</tr>
+</tbody>
+</table></div>
+<p>They're listed under <strong>?</strong> with the other shortcuts, and the palette
+shows them next to those places. Like every single-key shortcut, they
+don't act while you type in a field, and turning off single-key
+shortcuts turns them off too.</p>
+<p>The place you're on is marked the same way everywhere: in bold, with a
+line in the accent color, in the side menu, tabs, menus, and the top bar.</p>
+<h2 id="stars">Stars<a href="#stars" aria-label="Link to heading 'Stars'" class="anchor"></a></h2>
+<p><strong>Star</strong> in a repository's header, next to <strong>Watch</strong>, marks the repository
+so you find it again: Your work, the switcher, and the palette list it.
+Choose <strong>Unstar</strong> to remove the mark. A star is private: nobody else sees
+whom or what you starred, and repositories show no star count. Starring
+doesn't change your notifications; that's what <strong>Watch</strong> is for.</p>
+<p>If you lose access to a starred repository, it's no longer listed; when
+you get access back, it's listed again.</p>
+<p>Through the API, <code>GET /api/v1/user/starred</code> lists your starred
+repositories, and <code>PUT</code> or <code>DELETE /api/v1/user/starred/{namespace}/{repository}</code>
+stars or unstars one. Tokens need <code>user:read</code> to list and <code>user:write</code> to
+change stars, and <code>repo:read</code> as well for private and internal
+repositories.</p>
+
+<nav class="docs-pager" aria-label="Previous and next page"><a rel="prev" href="../admin/appearance.html">Previous: Instance logo</a><a rel="next" href="../user/settings.html">Next: Your settings</a></nav>
+</main>
+<nav class="docs-nav" id="docs-nav" aria-label="Documentation">
+<ul>
+<li><span class="docs-nav-section">Evaluate</span>
+<ul>
+<li><a href="../start/evaluating.html">Evaluating Slath</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Install</span>
+<ul>
+<li><a href="../admin/install.html">Installing Slath</a></li>
+<li><a href="../admin/verify.html">Verifying a release</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Set up</span>
+<ul>
+<li><a href="../admin/bootstrap.html">Setting up an instance from a file</a></li>
+<li><a href="../admin/accounts.html">Accounts and sign-in</a></li>
+<li><a href="../admin/email.html">Email</a></li>
+<li><a href="../admin/repositories.html">Repositories</a></li>
+<li><a href="../admin/push-protection.html">Push protection</a></li>
+<li><a href="../admin/secrets.html">Secrets and the master key</a></li>
+<li><a href="../admin/appearance.html">Instance logo</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Use</span>
+<ul>
+<li><a href="../user/navigation.html" aria-current="page">Getting around</a></li>
+<li><a href="../user/settings.html">Your settings</a></li>
+<li><a href="../user/code.html">Browsing code</a></li>
+<li><a href="../user/merge-requests.html">Merge requests</a></li>
+<li><a href="../user/stacks.html">Stacks</a></li>
+<li><a href="../user/forks.html">Forks</a></li>
+<li><a href="../user/projects.html">Projects</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Automate</span>
+<ul>
+<li><a href="../user/bots.html">Bots</a></li>
+<li><a href="../user/webhooks.html">Webhooks</a></li>
+<li><a href="../user/agents.html">Working with AI agents</a></li>
+<li><a href="../user/mcp.html">Connecting agents over MCP</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Operate</span>
+<ul>
+<li><a href="../admin/doctor.html">Diagnosing an installation</a></li>
+<li><a href="../admin/backup.html">Backup and restore</a></li>
+<li><a href="../admin/upgrading.html">Upgrading Slath</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Reference</span>
+<ul>
+<li><a href="../cli/index.html">JSON output of slath commands</a></li>
+<li><a href="../api/index.html">API reference</a></li>
+<li><a href="../api/meta.html">Meta</a></li>
+<li><a href="../api/user.html">User</a></li>
+<li><a href="../api/bots.html">Bots</a></li>
+<li><a href="../api/orgs.html">Orgs</a></li>
+<li><a href="../api/repos.html">Repos</a></li>
+<li><a href="../api/issues.html">Issues</a></li>
+<li><a href="../api/merge-requests.html">Merge requests</a></li>
+<li><a href="../api/statuses.html">Statuses</a></li>
+<li><a href="../api/webhooks.html">Webhooks</a></li>
+<li><a href="../api/work-orders.html">Work orders</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Contribute</span>
+<ul>
+<li><a href="../dev/architecture.html">Architecture</a></li>
+<li><a href="../dev/setup.html">Developer setup</a></li>
+<li><a href="../dev/upgrades.html">Keeping upgrades safe</a></li>
+<li><a href="../dev/releasing.html">Releasing</a></li>
+</ul></li>
+</ul>
+</nav>
+</div>
+</body>
+</html>

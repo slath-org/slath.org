@@ -15731,6 +15731,7 @@
           "authored_at",
           "committer_name",
           "message",
+          "message_truncated",
           "files",
           "truncated",
           "left_out"
@@ -15766,6 +15767,10 @@
           "message": {
             "type": "string"
           },
+          "message_truncated": {
+            "type": "boolean",
+            "description": "The message is longer: `message` is its start, up to the\ninstance's limit for shown files."
+          },
           "oid": {
             "type": "string"
           },
@@ -15773,7 +15778,8 @@
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "description": "At most 1,000."
           },
           "truncated": {
             "type": "boolean",
@@ -18090,6 +18096,13 @@
               "null"
             ],
             "description": "`ns/name` of the source repository: this repository or a fork in\nits network. `None` once that fork is deleted."
+          },
+          "source_waits": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Merge requests from a less visible repository: why new commits\nthere aren't taken over, so that the merge request keeps its current\nrevision. `access_ended`: whoever agreed to publish them can't push\nthere any more; `less_visible`: the source became less visible, and\nnobody has agreed since. Someone who can push there agrees again\nwith `publish_source` when editing the merge request."
           },
           "state": {
             "type": "string",
@@ -20589,7 +20602,7 @@
           },
           "dismiss_stale_approvals": {
             "type": "boolean",
-            "description": "New changes dismiss approvals (a rebase with identical patches doesn't)."
+            "description": "New changes dismiss approvals (a rebase that changes nothing else doesn't)."
           },
           "fact_rules": {
             "type": "array",
@@ -21400,7 +21413,7 @@
           },
           "outcome": {
             "type": "string",
-            "description": "What this revision did to its change, compared with the previous\nrevision that had changes: `new`, `unchanged` (identical patch),\n`updated`, `returned` (back after a revision without it), or\n`unresolved`."
+            "description": "What this revision did to its change, compared with the previous\nrevision that had changes: `new`, `unchanged` (only rebased),\n`updated`, `returned` (back after a revision without it), or\n`unresolved`."
           },
           "position": {
             "type": "integer",
@@ -22388,6 +22401,13 @@
               "boolean",
               "null"
             ]
+          },
+          "publish_source": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "`true` agrees that the commits of a less visible source become\nreadable to everyone who can read this repository, for a merge\nrequest with `source_waits`. Only someone who can push to the\nsource can agree."
           },
           "state": {
             "type": [

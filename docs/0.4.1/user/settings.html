@@ -1,0 +1,171 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de> -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Your settings · Slath 0.4.1 documentation</title>
+<link rel="stylesheet" href="../_theme/tokens.css">
+<link rel="stylesheet" href="../_theme/docs.css">
+<link rel="icon" type="image/svg+xml" href="../_theme/logo-light.svg" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/svg+xml" href="../_theme/logo-dark.svg" media="(prefers-color-scheme: dark)">
+<script src="../_theme/docs.js" defer></script>
+</head>
+<body>
+<a class="docs-skip" href="#content">Skip to the content</a>
+<header class="docs-header">
+  <a class="docs-home" href="../index.html"><img class="docs-logo docs-logo-light" src="../_theme/logo-light.svg" alt="" width="24" height="24"><img class="docs-logo docs-logo-dark" src="../_theme/logo-dark.svg" alt="" width="24" height="24">Slath documentation</a>
+  <a class="docs-contents-link" href="#docs-nav">Contents</a>
+  <p class="docs-version"><a href="../../versions.html" data-versions="../../versions.json" data-current="0.4.1">Version 0.4.1: other versions</a></p>
+</header>
+<div class="docs-layout">
+<main id="content" class="docs-content">
+<h1 id="your-settings">Your settings<a href="#your-settings" aria-label="Link to heading 'Your settings'" class="anchor"></a></h1>
+<h2 id="appearance-and-time-zone">Appearance and time zone<a href="#appearance-and-time-zone" aria-label="Link to heading 'Appearance and time zone'" class="anchor"></a></h2>
+<p><strong>Settings → Appearance</strong> holds how Slath looks for you. The choices belong
+to your account, so they follow you to every device you sign in on.</p>
+<figure class="shot"><a class="shot-light" href="images/appearance-light.webp"><img src="images/appearance-light.webp" alt="The appearance settings: the theme (System, Light, or Dark), the density, the code font size, the time zone, and the tool that commands are shown for." width="800" height="813" loading="lazy" decoding="async"></a><a class="shot-dark" href="images/appearance-dark.webp"><img src="images/appearance-dark.webp" alt="The appearance settings: the theme (System, Light, or Dark), the density, the code font size, the time zone, and the tool that commands are shown for." width="800" height="813" loading="lazy" decoding="async"></a><figcaption>Settings → Appearance</figcaption></figure>
+<ul>
+<li><strong>Theme</strong>: System (follows your device), Light, or Dark.</li>
+<li><strong>Density</strong>: Comfortable or Compact. Compact has less padding; text and
+touch targets keep their size.</li>
+<li><strong>Code font size</strong>: 12 to 20 pixels, for code, diffs, and commands.</li>
+<li><strong>Time zone</strong>: the zone pages and emails show times in.</li>
+<li><strong>Commands for</strong>: whether pages show checkout and conflict commands for
+Git or for jj. Automatic follows what your recent pushes came from. See
+<a href="merge-requests.html">Merge requests</a>.</li>
+<li><strong>Keyboard shortcuts</strong>: All, or Only with Ctrl or ⌘. See
+<a href="#keyboard-shortcuts">Keyboard shortcuts</a>.</li>
+</ul>
+<p>Menus, folded sections, and buttons have small transitions, and a new
+page's content settles in quickly while the top bar and side menu stay as
+they are. If your device asks for reduced motion, Slath shows every
+change at once instead; loading signs still appear, standing still.</p>
+<h2 id="time-zones">Time zones<a href="#time-zones" aria-label="Link to heading 'Time zones'" class="anchor"></a></h2>
+<p>Until you choose one, times are in UTC. When you open the page, it
+proposes the zone of the device you're using ("Proposed from this device:
+Europe/Berlin"); nothing changes until you save. The list is the IANA time
+zone database built into Slath, by region; <code>Etc</code> holds fixed offsets such
+as UTC−12.</p>
+<p>With a zone chosen:</p>
+<ul>
+<li>Pages show times in it, correct across daylight saving changes:
+recent ones as "3 hours ago", older ones as a date ("14 Nov 2026"),
+with the exact time and the zone's abbreviation or offset in a tooltip
+("2026-11-14 10:05 CET", "2026-11-14 14:50 UTC+05:45").</li>
+<li>Emails Slath sends you, such as security notices, use it too.</li>
+<li>Dates without a time, such as a milestone's due date, are calendar
+dates: the same day for everyone, whatever their zone.</li>
+<li>The API always returns times in UTC (RFC 3339), whatever your setting.</li>
+<li>Scheduled work, such as an instance's daily backup, runs at a time
+stated in UTC.</li>
+</ul>
+<h2 id="keyboard-shortcuts">Keyboard shortcuts<a href="#keyboard-shortcuts" aria-label="Link to heading 'Keyboard shortcuts'" class="anchor"></a></h2>
+<p>Press <strong>?</strong> on any page, or choose <strong>Keyboard shortcuts</strong> at the foot of
+the page, for the list of all shortcuts by where they work.</p>
+<p>Press <strong>Ctrl+K</strong> (<strong>⌘K</strong> on a Mac), or <strong>Search or jump to…</strong> in the bar at
+the top, to find any of the page's actions by name: the links and buttons
+of the top bar, the side menu, the tabs, the page heading, and the foot
+of the page, and every control with a shortcut, with its keys. Type part
+of a name to narrow the list, choose with the arrow keys, and press Enter.
+It does exactly what that link or button does. In the Markdown editor,
+Ctrl+K still adds a link. Some are a
+single key, such as <strong>j</strong> for the next change of a
+stack or <strong>n</strong> for the next change in a diff. They act only where they're
+listed, never while you type in a field, and every one of them has a
+button that does the same.</p>
+<p>If you use speech input, or keys get pressed by mistake, choose <strong>Only
+with Ctrl or ⌘</strong> under <strong>Keyboard shortcuts</strong>, or <strong>Turn off single-key
+shortcuts</strong> at the end of the list: single keys then do
+nothing, and shortcuts with Ctrl or ⌘, such as Ctrl+Enter to send a
+comment, keep working. Without an account, the choice is kept in a cookie
+of your browser.</p>
+<h2 id="deleting-your-account">Deleting your account<a href="#deleting-your-account" aria-label="Link to heading 'Deleting your account'" class="anchor"></a></h2>
+<p>At the end of <strong>Settings → Profile</strong>, <strong>Delete account…</strong> opens a page
+that says first what deleting changes, then asks you to type your
+username. It's refused while you own a repository or are the only owner
+of an organization; the page links to each one so you can transfer or
+delete it, or give the organization another owner. The only active
+administrator of a server makes someone else an administrator first.</p>
+<p>Deleting removes your profile, email addresses, password, second factors,
+sessions, tokens, and SSH keys, and you leave every organization and
+team. What you wrote stays, shown as a deleted user's, and your username
+stays reserved. Your bots stop, the work orders you delegated end, and
+the merge requests you answer for wait until someone with write access
+takes responsibility; the page lists each of these before you confirm.</p>
+
+<nav class="docs-pager" aria-label="Previous and next page"><a rel="prev" href="../user/navigation.html">Previous: Getting around</a><a rel="next" href="../user/code.html">Next: Browsing code</a></nav>
+</main>
+<nav class="docs-nav" id="docs-nav" aria-label="Documentation">
+<ul>
+<li><span class="docs-nav-section">Evaluate</span>
+<ul>
+<li><a href="../start/evaluating.html">Evaluating Slath</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Install</span>
+<ul>
+<li><a href="../admin/install.html">Installing Slath</a></li>
+<li><a href="../admin/verify.html">Verifying a release</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Set up</span>
+<ul>
+<li><a href="../admin/bootstrap.html">Setting up an instance from a file</a></li>
+<li><a href="../admin/accounts.html">Accounts and sign-in</a></li>
+<li><a href="../admin/email.html">Email</a></li>
+<li><a href="../admin/repositories.html">Repositories</a></li>
+<li><a href="../admin/push-protection.html">Push protection</a></li>
+<li><a href="../admin/secrets.html">Secrets and the master key</a></li>
+<li><a href="../admin/appearance.html">Instance logo</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Use</span>
+<ul>
+<li><a href="../user/navigation.html">Getting around</a></li>
+<li><a href="../user/settings.html" aria-current="page">Your settings</a></li>
+<li><a href="../user/code.html">Browsing code</a></li>
+<li><a href="../user/merge-requests.html">Merge requests</a></li>
+<li><a href="../user/stacks.html">Stacks</a></li>
+<li><a href="../user/forks.html">Forks</a></li>
+<li><a href="../user/projects.html">Projects</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Automate</span>
+<ul>
+<li><a href="../user/bots.html">Bots</a></li>
+<li><a href="../user/webhooks.html">Webhooks</a></li>
+<li><a href="../user/agents.html">Working with AI agents</a></li>
+<li><a href="../user/mcp.html">Connecting agents over MCP</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Operate</span>
+<ul>
+<li><a href="../admin/doctor.html">Diagnosing an installation</a></li>
+<li><a href="../admin/backup.html">Backup and restore</a></li>
+<li><a href="../admin/upgrading.html">Upgrading Slath</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Reference</span>
+<ul>
+<li><a href="../cli/index.html">JSON output of slath commands</a></li>
+<li><a href="../api/index.html">API reference</a></li>
+<li><a href="../api/meta.html">Meta</a></li>
+<li><a href="../api/user.html">User</a></li>
+<li><a href="../api/bots.html">Bots</a></li>
+<li><a href="../api/orgs.html">Orgs</a></li>
+<li><a href="../api/repos.html">Repos</a></li>
+<li><a href="../api/issues.html">Issues</a></li>
+<li><a href="../api/merge-requests.html">Merge requests</a></li>
+<li><a href="../api/statuses.html">Statuses</a></li>
+<li><a href="../api/webhooks.html">Webhooks</a></li>
+<li><a href="../api/work-orders.html">Work orders</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Contribute</span>
+<ul>
+<li><a href="../dev/architecture.html">Architecture</a></li>
+<li><a href="../dev/setup.html">Developer setup</a></li>
+<li><a href="../dev/upgrades.html">Keeping upgrades safe</a></li>
+<li><a href="../dev/releasing.html">Releasing</a></li>
+</ul></li>
+</ul>
+</nav>
+</div>
+</body>
+</html>

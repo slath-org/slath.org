@@ -1,0 +1,313 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de> -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Work orders · Slath 0.4.1 documentation</title>
+<link rel="stylesheet" href="../_theme/tokens.css">
+<link rel="stylesheet" href="../_theme/docs.css">
+<link rel="icon" type="image/svg+xml" href="../_theme/logo-light.svg" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/svg+xml" href="../_theme/logo-dark.svg" media="(prefers-color-scheme: dark)">
+<script src="../_theme/docs.js" defer></script>
+</head>
+<body>
+<a class="docs-skip" href="#content">Skip to the content</a>
+<header class="docs-header">
+  <a class="docs-home" href="../index.html"><img class="docs-logo docs-logo-light" src="../_theme/logo-light.svg" alt="" width="24" height="24"><img class="docs-logo docs-logo-dark" src="../_theme/logo-dark.svg" alt="" width="24" height="24">Slath documentation</a>
+  <a class="docs-contents-link" href="#docs-nav">Contents</a>
+  <p class="docs-version"><a href="../../versions.html" data-versions="../../versions.json" data-current="0.4.1">Version 0.4.1: other versions</a></p>
+</header>
+<div class="docs-layout">
+<main id="content" class="docs-content">
+<h1 id="work-orders">Work orders</h1>
+<section class="api-op" aria-labelledby="list_orders">
+<h2 id="list_orders"><code>GET /api/v1/repos/{ns}/{repo}/work-orders</code></h2>
+<p>A repository&#39;s work orders, newest first.</p>
+<p>Token scopes: <code>repo:read</code>.</p>
+<div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
+<tr><td><code>ns</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>repo</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>state</code></td><td>query</td><td>no</td></tr>
+<tr><td><code>limit</code></td><td>query</td><td>no</td></tr>
+<tr><td><code>cursor</code></td><td>query</td><td>no</td></tr>
+</tbody></table></div>
+<dl class="api-responses">
+<dt><code>200</code></dt><dd></dd>
+<dt><code>404</code></dt><dd></dd>
+<dt><code>422</code></dt><dd></dd>
+</dl>
+</section>
+<section class="api-op" aria-labelledby="create_order">
+<h2 id="create_order"><code>POST /api/v1/repos/{ns}/{repo}/work-orders</code></h2>
+<p>Delegates an issue, or a follow-up on a merge request, to a bot: people
+with write access only. The target must be open and have no open order.
+Goal and instructions are refused if they contain a secret.</p>
+<p>Token scopes: <code>repo:write</code>.</p>
+<div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
+<tr><td><code>ns</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>repo</code></td><td>path</td><td>yes</td></tr>
+</tbody></table></div>
+<p>Body: <code>NewOrderBody</code></p>
+<dl class="api-responses">
+<dt><code>201</code></dt><dd></dd>
+<dt><code>401</code></dt><dd></dd>
+<dt><code>403</code></dt><dd></dd>
+<dt><code>404</code></dt><dd></dd>
+<dt><code>409</code></dt><dd></dd>
+<dt><code>422</code></dt><dd></dd>
+</dl>
+</section>
+<section class="api-op" aria-labelledby="get_order">
+<h2 id="get_order"><code>GET /api/v1/repos/{ns}/{repo}/work-orders/{number}</code></h2>
+<p>One work order: for the repository&#39;s readers, and for its bot with the
+`work_orders:claim` scope alone.</p>
+<p>Token scopes: <code>repo:read</code>, <code>work_orders:claim</code>.</p>
+<div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
+<tr><td><code>ns</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>repo</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>number</code></td><td>path</td><td>yes</td></tr>
+</tbody></table></div>
+<dl class="api-responses">
+<dt><code>200</code></dt><dd></dd>
+<dt><code>403</code></dt><dd></dd>
+<dt><code>404</code></dt><dd></dd>
+</dl>
+</section>
+<section class="api-op" aria-labelledby="claim_order">
+<h2 id="claim_order"><code>POST /api/v1/repos/{ns}/{repo}/work-orders/{number}/claim</code></h2>
+<p>Exchanges the calling bot&#39;s `work_orders:claim` credential for a task
+token of an order assigned to it. Claiming again renews the token and
+revokes the order&#39;s earlier ones. Never stored for idempotent replay.</p>
+<p>Token scopes: <code>work_orders:claim</code>.</p>
+<div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
+<tr><td><code>ns</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>repo</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>number</code></td><td>path</td><td>yes</td></tr>
+</tbody></table></div>
+<dl class="api-responses">
+<dt><code>201</code></dt><dd></dd>
+<dt><code>401</code></dt><dd></dd>
+<dt><code>403</code></dt><dd></dd>
+<dt><code>404</code></dt><dd></dd>
+<dt><code>409</code></dt><dd></dd>
+</dl>
+</section>
+<section class="api-op" aria-labelledby="list_events">
+<h2 id="list_events"><code>GET /api/v1/repos/{ns}/{repo}/work-orders/{number}/events</code></h2>
+<p>What was decided under a work order, oldest first: every claim, push,
+and other action its task tokens tried, allowed or denied, with the
+rule that decided. Kept as long as the repository.</p>
+<p>Token scopes: <code>repo:read</code>.</p>
+<div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
+<tr><td><code>ns</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>repo</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>number</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>limit</code></td><td>query</td><td>no</td></tr>
+<tr><td><code>cursor</code></td><td>query</td><td>no</td></tr>
+</tbody></table></div>
+<dl class="api-responses">
+<dt><code>200</code></dt><dd></dd>
+<dt><code>403</code></dt><dd></dd>
+<dt><code>404</code></dt><dd></dd>
+</dl>
+</section>
+<section class="api-op" aria-labelledby="list_plans">
+<h2 id="list_plans"><code>GET /api/v1/repos/{ns}/{repo}/work-orders/{number}/plans</code></h2>
+<p>A work order&#39;s plan versions, oldest first.</p>
+<p>Token scopes: <code>repo:read</code>.</p>
+<div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
+<tr><td><code>ns</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>repo</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>number</code></td><td>path</td><td>yes</td></tr>
+</tbody></table></div>
+<dl class="api-responses">
+<dt><code>200</code></dt><dd></dd>
+<dt><code>403</code></dt><dd></dd>
+<dt><code>404</code></dt><dd></dd>
+</dl>
+</section>
+<section class="api-op" aria-labelledby="submit_plan">
+<h2 id="submit_plan"><code>POST /api/v1/repos/{ns}/{repo}/work-orders/{number}/plans</code></h2>
+<p>Adds a plan version: the order&#39;s task token, or a person with write
+access. Refused for ended orders and orders with `plan: none` (409),
+and for secrets and paths outside the order&#39;s scope (422).</p>
+<p>Token scopes: <code>repo:write</code>.</p>
+<div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
+<tr><td><code>ns</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>repo</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>number</code></td><td>path</td><td>yes</td></tr>
+</tbody></table></div>
+<p>Body: <code>NewPlanBody</code></p>
+<dl class="api-responses">
+<dt><code>201</code></dt><dd></dd>
+<dt><code>401</code></dt><dd></dd>
+<dt><code>403</code></dt><dd></dd>
+<dt><code>404</code></dt><dd></dd>
+<dt><code>409</code></dt><dd></dd>
+<dt><code>422</code></dt><dd></dd>
+</dl>
+</section>
+<section class="api-op" aria-labelledby="approve_plan">
+<h2 id="approve_plan"><code>POST /api/v1/repos/{ns}/{repo}/work-orders/{number}/plans/{version}/approve</code></h2>
+<p>Approves a plan version: people with write access, never bots; the
+newest version only, once. With `plan: required`, the order&#39;s task
+token can push from then on.</p>
+<p>Token scopes: <code>repo:write</code>.</p>
+<div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
+<tr><td><code>ns</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>repo</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>number</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>version</code></td><td>path</td><td>yes</td></tr>
+</tbody></table></div>
+<dl class="api-responses">
+<dt><code>200</code></dt><dd></dd>
+<dt><code>401</code></dt><dd></dd>
+<dt><code>403</code></dt><dd></dd>
+<dt><code>404</code></dt><dd></dd>
+<dt><code>409</code></dt><dd></dd>
+</dl>
+</section>
+<section class="api-op" aria-labelledby="get_order_state">
+<h2 id="get_order_state"><code>GET /api/v1/repos/{ns}/{repo}/work-orders/{number}/state</code></h2>
+<p>A work order&#39;s state in one read: its goal (the order itself), its
+plans, the agent instructions of its target&#39;s branch, then the items
+of each of its merge requests as `…/merge-requests/{n}/state` returns
+them (instructions already listed aren&#39;t repeated).</p>
+<p>Token scopes: <code>repo:read</code>.</p>
+<div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
+<tr><td><code>ns</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>repo</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>number</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>max_bytes</code></td><td>query</td><td>no</td></tr>
+</tbody></table></div>
+<dl class="api-responses">
+<dt><code>200</code></dt><dd></dd>
+<dt><code>403</code></dt><dd></dd>
+<dt><code>404</code></dt><dd></dd>
+<dt><code>422</code></dt><dd></dd>
+</dl>
+</section>
+<section class="api-op" aria-labelledby="stop_order">
+<h2 id="stop_order"><code>POST /api/v1/repos/{ns}/{repo}/work-orders/{number}/stop</code></h2>
+<p>Stops an open work order: its creator, the bot&#39;s managers, and anyone
+with write access. Its task tokens stop working at once.</p>
+<p>Token scopes: <code>repo:write</code>.</p>
+<div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
+<tr><td><code>ns</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>repo</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>number</code></td><td>path</td><td>yes</td></tr>
+</tbody></table></div>
+<dl class="api-responses">
+<dt><code>200</code></dt><dd></dd>
+<dt><code>401</code></dt><dd></dd>
+<dt><code>403</code></dt><dd></dd>
+<dt><code>404</code></dt><dd></dd>
+<dt><code>409</code></dt><dd></dd>
+</dl>
+</section>
+<section class="api-op" aria-labelledby="get_order_tree">
+<h2 id="get_order_tree"><code>GET /api/v1/repos/{ns}/{repo}/work-orders/{number}/tree</code></h2>
+<p>The files of a commit inside the order&#39;s path scope, so an agent sees
+what it may work on without a checkout.</p>
+<p>Token scopes: <code>repo:read</code>.</p>
+<div class="docs-table" tabindex="0" role="region" aria-label="Parameters"><table><thead><tr><th scope="col">Parameter</th><th scope="col">In</th><th scope="col">Required</th></tr></thead><tbody>
+<tr><td><code>ns</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>repo</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>number</code></td><td>path</td><td>yes</td></tr>
+<tr><td><code>ref</code></td><td>query</td><td>no</td></tr>
+<tr><td><code>path</code></td><td>query</td><td>no</td></tr>
+</tbody></table></div>
+<dl class="api-responses">
+<dt><code>200</code></dt><dd></dd>
+<dt><code>403</code></dt><dd></dd>
+<dt><code>404</code></dt><dd></dd>
+</dl>
+</section>
+<section class="api-op" aria-labelledby="assigned_orders">
+<h2 id="assigned_orders"><code>GET /api/v1/user/work-orders</code></h2>
+<p>The open work orders assigned to the calling bot, oldest first, in the
+repositories its token names (the pull API).</p>
+<p>Token scopes: <code>work_orders:claim</code>.</p>
+<dl class="api-responses">
+<dt><code>200</code></dt><dd></dd>
+<dt><code>401</code></dt><dd></dd>
+<dt><code>403</code></dt><dd></dd>
+</dl>
+</section>
+
+<nav class="docs-pager" aria-label="Previous and next page"><a rel="prev" href="../api/webhooks.html">Previous: Webhooks</a><a rel="next" href="../dev/architecture.html">Next: Architecture</a></nav>
+</main>
+<nav class="docs-nav" id="docs-nav" aria-label="Documentation">
+<ul>
+<li><span class="docs-nav-section">Evaluate</span>
+<ul>
+<li><a href="../start/evaluating.html">Evaluating Slath</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Install</span>
+<ul>
+<li><a href="../admin/install.html">Installing Slath</a></li>
+<li><a href="../admin/verify.html">Verifying a release</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Set up</span>
+<ul>
+<li><a href="../admin/bootstrap.html">Setting up an instance from a file</a></li>
+<li><a href="../admin/accounts.html">Accounts and sign-in</a></li>
+<li><a href="../admin/email.html">Email</a></li>
+<li><a href="../admin/repositories.html">Repositories</a></li>
+<li><a href="../admin/push-protection.html">Push protection</a></li>
+<li><a href="../admin/secrets.html">Secrets and the master key</a></li>
+<li><a href="../admin/appearance.html">Instance logo</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Use</span>
+<ul>
+<li><a href="../user/navigation.html">Getting around</a></li>
+<li><a href="../user/settings.html">Your settings</a></li>
+<li><a href="../user/code.html">Browsing code</a></li>
+<li><a href="../user/merge-requests.html">Merge requests</a></li>
+<li><a href="../user/stacks.html">Stacks</a></li>
+<li><a href="../user/forks.html">Forks</a></li>
+<li><a href="../user/projects.html">Projects</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Automate</span>
+<ul>
+<li><a href="../user/bots.html">Bots</a></li>
+<li><a href="../user/webhooks.html">Webhooks</a></li>
+<li><a href="../user/agents.html">Working with AI agents</a></li>
+<li><a href="../user/mcp.html">Connecting agents over MCP</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Operate</span>
+<ul>
+<li><a href="../admin/doctor.html">Diagnosing an installation</a></li>
+<li><a href="../admin/backup.html">Backup and restore</a></li>
+<li><a href="../admin/upgrading.html">Upgrading Slath</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Reference</span>
+<ul>
+<li><a href="../cli/index.html">JSON output of slath commands</a></li>
+<li><a href="../api/index.html">API reference</a></li>
+<li><a href="../api/meta.html">Meta</a></li>
+<li><a href="../api/user.html">User</a></li>
+<li><a href="../api/bots.html">Bots</a></li>
+<li><a href="../api/orgs.html">Orgs</a></li>
+<li><a href="../api/repos.html">Repos</a></li>
+<li><a href="../api/issues.html">Issues</a></li>
+<li><a href="../api/merge-requests.html">Merge requests</a></li>
+<li><a href="../api/statuses.html">Statuses</a></li>
+<li><a href="../api/webhooks.html">Webhooks</a></li>
+<li><a href="../api/work-orders.html" aria-current="page">Work orders</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Contribute</span>
+<ul>
+<li><a href="../dev/architecture.html">Architecture</a></li>
+<li><a href="../dev/setup.html">Developer setup</a></li>
+<li><a href="../dev/upgrades.html">Keeping upgrades safe</a></li>
+<li><a href="../dev/releasing.html">Releasing</a></li>
+</ul></li>
+</ul>
+</nav>
+</div>
+</body>
+</html>

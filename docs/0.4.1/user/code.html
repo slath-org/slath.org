@@ -1,0 +1,209 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de> -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Browsing code · Slath 0.4.1 documentation</title>
+<link rel="stylesheet" href="../_theme/tokens.css">
+<link rel="stylesheet" href="../_theme/docs.css">
+<link rel="icon" type="image/svg+xml" href="../_theme/logo-light.svg" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/svg+xml" href="../_theme/logo-dark.svg" media="(prefers-color-scheme: dark)">
+<script src="../_theme/docs.js" defer></script>
+</head>
+<body>
+<a class="docs-skip" href="#content">Skip to the content</a>
+<header class="docs-header">
+  <a class="docs-home" href="../index.html"><img class="docs-logo docs-logo-light" src="../_theme/logo-light.svg" alt="" width="24" height="24"><img class="docs-logo docs-logo-dark" src="../_theme/logo-dark.svg" alt="" width="24" height="24">Slath documentation</a>
+  <a class="docs-contents-link" href="#docs-nav">Contents</a>
+  <p class="docs-version"><a href="../../versions.html" data-versions="../../versions.json" data-current="0.4.1">Version 0.4.1: other versions</a></p>
+</header>
+<div class="docs-layout">
+<main id="content" class="docs-content">
+<h1 id="browsing-code">Browsing code<a href="#browsing-code" aria-label="Link to heading 'Browsing code'" class="anchor"></a></h1>
+<p>A repository's <strong>Files</strong> tab shows the default branch; the branch menu
+switches to another branch or a tag. Every folder works the same way,
+so a large repository with many projects reads like a small one.</p>
+<h2 id="folders">Folders<a href="#folders" aria-label="Link to heading 'Folders'" class="anchor"></a></h2>
+<p>A folder lists its files and folders with the commit that last changed
+each, and when. The commit's title links to the commit. In a large
+repository that may take a moment the first time: the column then says
+"Computing…" and fills in by itself (or after <strong>Reload</strong> without
+scripts). Later visits are instant.</p>
+<figure class="shot"><a class="shot-light" href="images/folder-light.webp"><img src="images/folder-light.webp" alt="The folder apps/web of a monorepo: its files and folders with the commit that last changed each and when, the Find file and History buttons, and the folder&#39;s README rendered below." width="1040" height="744" loading="lazy" decoding="async"></a><a class="shot-dark" href="images/folder-dark.webp"><img src="images/folder-dark.webp" alt="The folder apps/web of a monorepo: its files and folders with the commit that last changed each and when, the Find file and History buttons, and the folder&#39;s README rendered below." width="1040" height="744" loading="lazy" decoding="async"></a><figcaption>A folder with its README</figcaption></figure>
+<p>A folder with more than 150 entries lists the first 100 and says how
+many there are in all; <strong>Load 100 more</strong> below the list adds the next
+ones, and <strong>Find file</strong> reaches any of them directly.</p>
+<p>If a folder has a <code>README.md</code>, <code>README.rst</code>, <code>README</code>, <code>README.txt</code>, or
+<code>readme.md</code>, it's shown below the list: Markdown and reStructuredText
+rendered, the others as text. With both a <code>README.md</code> and a
+<code>README.rst</code>, the Markdown one is shown. Its relative links and
+images work from that folder: <code>[guide](docs/guide.md)</code> in
+<code>apps/web/README.md</code> opens <code>apps/web/docs/guide.md</code>.</p>
+<h2 id="files">Files<a href="#files" aria-label="Link to heading 'Files'" class="anchor"></a></h2>
+<p>A file shows its text with line numbers, highlighted by its language,
+as Pygments would highlight it. The language comes from the file's name
+(<code>main.rs</code>, <code>Dockerfile</code>, <code>CMakeLists.txt</code>) or, for a script without an
+extension, from the interpreter on its <code>#!</code> line. Where several
+languages share an extension, such as <code>.pl</code> for Perl and Prolog or <code>.m</code>
+for MATLAB and Objective-C, the file's code decides. Every language
+Pygments knows is highlighted, from C, Go, Java, Python, Rust, and
+TypeScript to Haskell, Elixir, OCaml, Fortran, and VHDL, along with
+configuration files (TOML, INI, YAML, Dockerfiles, CMake), templates
+(Jinja, Handlebars), shell sessions, and diffs. Where Pygments itself
+can't tell two languages apart by their code, Slath picks as Pygments
+does.
+Files in a language Pygments doesn't know show as plain text. Diffs are
+highlighted the same way.</p>
+<figure class="shot"><a class="shot-light" href="images/file-light.webp"><img src="images/file-light.webp" alt="The Rust file services/api/src/main.rs with line numbers and highlighting, below links to its raw text, blame, history, and permalink." width="1040" height="502" loading="lazy" decoding="async"></a><a class="shot-dark" href="images/file-dark.webp"><img src="images/file-dark.webp" alt="The Rust file services/api/src/main.rs with line numbers and highlighting, below links to its raw text, blame, history, and permalink." width="1040" height="502" loading="lazy" decoding="async"></a><figcaption>A file</figcaption></figure>
+<h2 id="documents">Documents<a href="#documents" aria-label="Link to heading 'Documents'" class="anchor"></a></h2>
+<p>A Markdown (<code>.md</code>, <code>.markdown</code>) or reStructuredText (<code>.rst</code>, <code>.rest</code>)
+file opens <strong>Rendered</strong>. <strong>Source</strong> above it shows the text with line
+numbers, for line links, <strong>Blame</strong>, and copying; a link to a line of a
+document opens its source.</p>
+<p>reStructuredText supports the directives and roles of docutils and the
+common ones of Sphinx, such as <code>code-block</code>, <code>note</code>, and <code>versionadded</code>,
+in one file: references to other documents (<code>:doc:</code>, <code>:ref:</code>) show as
+text, and <code>include</code> and <code>raw</code> aren't available. Admonitions such as
+<code>.. note::</code> and <code>.. warning::</code> show as notices, and so do Markdown's
+alerts (<code>&gt; [!NOTE]</code>). Code blocks are highlighted as in the code view:
+in Markdown those that name their language (<code>```rust</code>), in
+reStructuredText <code>code-block</code>, <code>code</code>, and <code>sourcecode</code> (in Python when
+they name no language, and in the language their code looks like when
+they name <code>guess</code>, as in Sphinx). Inline code (<code>``like this``</code>
+in reStructuredText, <code>`like this`</code> in Markdown) shows in the code
+font, unhighlighted. A document too large or too complex to render shows
+its source with a notice.</p>
+<h3 id="diagrams">Diagrams<a href="#diagrams" aria-label="Link to heading 'Diagrams'" class="anchor"></a></h3>
+<p><a href="https://mermaid.js.org/">Mermaid</a> diagrams in a document are drawn as
+pictures: in Markdown a code block of the language <code>mermaid</code>
+(<code>```mermaid</code>), in reStructuredText <code>code-block:: mermaid</code> or
+the <code>mermaid</code> directive of sphinxcontrib-mermaid with the diagram as
+its content (a file named after the directive isn't read). Flowcharts,
+sequence, class, state, entity-relationship, and Gantt diagrams work,
+as do the others Mermaid has, but for diagrams that need the ELK
+layout.</p>
+<ul>
+<li>A diagram follows the light or dark theme. A <code>%%{init}%%</code> line can't
+change its theme, colors, or fonts.</li>
+<li>Large diagrams scroll inside their box. With scripts, the controls
+above a diagram zoom out and in, and the level menu between them
+fits it into the box (<strong>Fit</strong> shows the level that is) or shows it at
+50 % to 400 %, 100 % being its own size; <strong>Full screen</strong> shows it over
+the page. On the focused diagram, <code>+</code> and <code>-</code> zoom, <code>0</code> fits, <code>1</code>
+shows it at 100 %, and Ctrl and the mouse wheel or a pinch zoom too.</li>
+<li><strong>Diagram source</strong> below the diagram shows its text. Give a diagram
+<code>accTitle</code> and <code>accDescr</code> to name and describe it for screen readers.</li>
+<li>Links (<code>click</code>) don't work in diagrams.</li>
+<li>A diagram that can't be drawn, such as one with a mistake in it, one
+too large, or one past the twentieth in a document, shows as code with
+a note saying why.</li>
+</ul>
+<p>Diagrams are drawn only in documents in repositories: issues, merge
+requests, and comments show Mermaid as code.</p>
+<h2 id="finding-a-file">Finding a file<a href="#finding-a-file" aria-label="Link to heading 'Finding a file'" class="anchor"></a></h2>
+<p><strong>Find file</strong> on a folder (or the key <code>t</code>) searches the files in that
+folder and below by their path. Type parts of the path in any order:
+<code>web test</code> finds <code>apps/web/tests/cart.test.ts</code>. Files whose name
+matches come first, then shorter paths. The search never leaves the
+folder, so starting it in a project's folder searches only that
+project. It shows up to 100 files; add a word to narrow it down. Results follow
+as you type; ↓ moves into them, and Enter opens the first.</p>
+<h2 id="history-and-blame">History and blame<a href="#history-and-blame" aria-label="Link to heading 'History and blame'" class="anchor"></a></h2>
+<p><strong>History</strong> on a folder lists the commits that changed something in it;
+on a file, those that changed the file. <strong>Blame</strong> shows, for each line
+of a file, the commit that last changed it. Both stay fast in large
+repositories, because Slath keeps an index of which paths each commit
+changes.</p>
+<figure class="shot"><a class="shot-light" href="images/history-light.webp"><img src="images/history-light.webp" alt="The history of the branch main: seven commits by three people, newest first, each with its title, author, and when." width="1040" height="577" loading="lazy" decoding="async"></a><a class="shot-dark" href="images/history-dark.webp"><img src="images/history-dark.webp" alt="The history of the branch main: seven commits by three people, newest first, each with its title, author, and when." width="1040" height="577" loading="lazy" decoding="async"></a><figcaption>A branch&#39;s history</figcaption></figure>
+<h2 id="cloning-part-of-a-large-repository">Cloning part of a large repository<a href="#cloning-part-of-a-large-repository" aria-label="Link to heading 'Cloning part of a large repository'" class="anchor"></a></h2>
+<p>You don't need all of a large repository's history and files to work
+on one part of it. Git can leave out file contents until they're needed
+and check out only some folders:</p>
+<pre tabindex="0"><code class="language-sh">git clone --filter=blob:none --sparse https://slath.example/acme/mono.git
+cd mono
+git sparse-checkout set apps/web
+</code></pre>
+<p>Slath serves <code>--filter=blob:none</code>, <code>--filter=blob:limit=&lt;size&gt;</code>, and
+<code>--filter=tree:0</code>. jj has no partial clone, but it can clone only
+recent history and limit its working copy to some folders:</p>
+<pre tabindex="0"><code class="language-sh">jj git clone --depth 50 https://slath.example/acme/mono.git
+cd mono
+jj sparse set --clear --add apps/web
+</code></pre>
+
+<nav class="docs-pager" aria-label="Previous and next page"><a rel="prev" href="../user/settings.html">Previous: Your settings</a><a rel="next" href="../user/merge-requests.html">Next: Merge requests</a></nav>
+</main>
+<nav class="docs-nav" id="docs-nav" aria-label="Documentation">
+<ul>
+<li><span class="docs-nav-section">Evaluate</span>
+<ul>
+<li><a href="../start/evaluating.html">Evaluating Slath</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Install</span>
+<ul>
+<li><a href="../admin/install.html">Installing Slath</a></li>
+<li><a href="../admin/verify.html">Verifying a release</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Set up</span>
+<ul>
+<li><a href="../admin/bootstrap.html">Setting up an instance from a file</a></li>
+<li><a href="../admin/accounts.html">Accounts and sign-in</a></li>
+<li><a href="../admin/email.html">Email</a></li>
+<li><a href="../admin/repositories.html">Repositories</a></li>
+<li><a href="../admin/push-protection.html">Push protection</a></li>
+<li><a href="../admin/secrets.html">Secrets and the master key</a></li>
+<li><a href="../admin/appearance.html">Instance logo</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Use</span>
+<ul>
+<li><a href="../user/navigation.html">Getting around</a></li>
+<li><a href="../user/settings.html">Your settings</a></li>
+<li><a href="../user/code.html" aria-current="page">Browsing code</a></li>
+<li><a href="../user/merge-requests.html">Merge requests</a></li>
+<li><a href="../user/stacks.html">Stacks</a></li>
+<li><a href="../user/forks.html">Forks</a></li>
+<li><a href="../user/projects.html">Projects</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Automate</span>
+<ul>
+<li><a href="../user/bots.html">Bots</a></li>
+<li><a href="../user/webhooks.html">Webhooks</a></li>
+<li><a href="../user/agents.html">Working with AI agents</a></li>
+<li><a href="../user/mcp.html">Connecting agents over MCP</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Operate</span>
+<ul>
+<li><a href="../admin/doctor.html">Diagnosing an installation</a></li>
+<li><a href="../admin/backup.html">Backup and restore</a></li>
+<li><a href="../admin/upgrading.html">Upgrading Slath</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Reference</span>
+<ul>
+<li><a href="../cli/index.html">JSON output of slath commands</a></li>
+<li><a href="../api/index.html">API reference</a></li>
+<li><a href="../api/meta.html">Meta</a></li>
+<li><a href="../api/user.html">User</a></li>
+<li><a href="../api/bots.html">Bots</a></li>
+<li><a href="../api/orgs.html">Orgs</a></li>
+<li><a href="../api/repos.html">Repos</a></li>
+<li><a href="../api/issues.html">Issues</a></li>
+<li><a href="../api/merge-requests.html">Merge requests</a></li>
+<li><a href="../api/statuses.html">Statuses</a></li>
+<li><a href="../api/webhooks.html">Webhooks</a></li>
+<li><a href="../api/work-orders.html">Work orders</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Contribute</span>
+<ul>
+<li><a href="../dev/architecture.html">Architecture</a></li>
+<li><a href="../dev/setup.html">Developer setup</a></li>
+<li><a href="../dev/upgrades.html">Keeping upgrades safe</a></li>
+<li><a href="../dev/releasing.html">Releasing</a></li>
+</ul></li>
+</ul>
+</nav>
+</div>
+</body>
+</html>

@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Developer setup · Slath 0.4.0 documentation</title>
+<title>Developer setup · Slath 0.4.1 documentation</title>
 <link rel="stylesheet" href="../_theme/tokens.css">
 <link rel="stylesheet" href="../_theme/docs.css">
 <link rel="icon" type="image/svg+xml" href="../_theme/logo-light.svg" media="(prefers-color-scheme: light)">
@@ -18,7 +18,7 @@
 <header class="docs-header">
   <a class="docs-home" href="../index.html"><img class="docs-logo docs-logo-light" src="../_theme/logo-light.svg" alt="" width="24" height="24"><img class="docs-logo docs-logo-dark" src="../_theme/logo-dark.svg" alt="" width="24" height="24">Slath documentation</a>
   <a class="docs-contents-link" href="#docs-nav">Contents</a>
-  <p class="docs-version"><a href="../../versions.html" data-versions="../../versions.json" data-current="0.4.0">Version 0.4.0: other versions</a></p>
+  <p class="docs-version"><a href="../../versions.html" data-versions="../../versions.json" data-current="0.4.1">Version 0.4.1: other versions</a></p>
 </header>
 <div class="docs-layout">
 <main id="content" class="docs-content">
@@ -94,10 +94,44 @@ document are the documentation every binary serves at <code>/-/docs/</code>, bui
 with the theme in <code>docs/theme/</code>. Planning documents (<code>docs/spec</code>,
 <code>docs/plan</code>, and the others) are never part of it. Links between
 documents use relative <code>.md</code> paths (<code>../user/webhooks.md#events</code>); a link
-to a missing document or heading fails <code>just check</code>. To look at the
+to a missing document or heading fails <code>just check</code>. A <code>mermaid</code> code
+block is drawn as a diagram, light and dark, by the renderer that draws
+diagrams in repositories, into the page itself; one it can't draw fails
+the build too. Keep diagrams narrow enough for the content column (about
+740 pixels): phones scroll them sideways, and there's no zoom.</p>
+<p><code>docs/README.md</code> is the contents and the start page: its sections list
+every page in the order a reader learns Slath (evaluate, install, set
+up, use, automate, operate, contribute), and the navigation and the
+<strong>Previous</strong>/<strong>Next</strong> links follow it. Add a new page there, where a
+reader needs it; a page missing from it fails the build. To look at the
 output as static files:</p>
 <pre tabindex="0"><code class="language-sh">cargo run -p slath -- docs build --out target/docs
 </code></pre>
+<h2 id="screenshots">Screenshots<a href="#screenshots" aria-label="Link to heading 'Screenshots'" class="anchor"></a></h2>
+<p>The guides show parts of Slath's pages as screenshots in
+<code>docs/&lt;section&gt;/images/</code>, each in a light and a dark version: in
+Markdown, <code>![What it shows](images/merge-request-light.webp "Caption")</code>
+in a paragraph of its own. The pages show the version that matches the
+reader's color scheme, at half its pixel size, linked to the full-size
+file; Markdown viewers show the light one. The alt text says what the
+shot shows, for readers who can't see it. A missing image or dark
+version, or an image no page shows, fails the build.</p>
+<p>Don't edit the images by hand: <code>just docs-screenshots</code> takes all of them
+again from this checkout's build. It starts a fresh instance, adds the
+made-up people, repository, stack, and merge requests of
+<code>tests/docs-shots/</code> with Git, jj, and the API, captures every shot of
+<code>tests/e2e/shots/docs.shots.ts</code> in Chromium at twice the pixel density,
+and replaces <code>docs/*/images/*.webp</code>. It needs Git, jj (from <code>just tools</code>),
+Python 3, <code>cwebp</code> (libwebp), and Docker or Podman for the Playwright
+container, and takes under a minute. Each shot names a page and the
+elements whose edges bound its cut, so it stays right when the layout
+around them changes. When a page changes, adjust the cut or the sample
+data, run it again, and look at every shot in both themes before
+committing. <code>just docs-screenshots --serve</code> seeds the instance and keeps
+it running, to look at the sample data or try a cut.</p>
+<p>The images are embedded in the binary with the rest of the
+documentation, so keep shots to what a guide explains: about 50 to 150
+KB each.</p>
 <h2 id="configuration">Configuration<a href="#configuration" aria-label="Link to heading 'Configuration'" class="anchor"></a></h2>
 <p><code>.env</code> (copied from <code>.env.example</code>, ignored by Git) sets <code>DATABASE_URL</code> for
 tests and <code>sqlx</code>. To use another port, set <code>SLATH_DEV_DB_PORT</code> before
@@ -302,64 +336,78 @@ what failed or didn't finish. Before a commit, run <code>just check</code> once 
 in full.</p>
 <p>Judge a full run with <code>--workers 4</code>, as CI does: more workers finish
 sooner but slow every browser down, and the timing tests (the render
-budget, layout shift while fonts load) then fail although nothing is wrong.</p>
+budget, layout shift while fonts load) then fail although nothing is wrong.
+The render budget is 300 ms; <code>SLATH_E2E_RENDER_BUDGET_MS</code> replaces it.
+CI sets 400 ms, since shared runners are slower and less steady than a
+workstation.</p>
 
-<nav class="docs-pager" aria-label="Previous and next page"><a rel="prev" href="../cli/index.html">Previous: JSON output of slath commands</a><a rel="next" href="../dev/upgrades.html">Next: Keeping upgrades safe</a></nav>
+<nav class="docs-pager" aria-label="Previous and next page"><a rel="prev" href="../dev/architecture.html">Previous: Architecture</a><a rel="next" href="../dev/upgrades.html">Next: Keeping upgrades safe</a></nav>
 </main>
 <nav class="docs-nav" id="docs-nav" aria-label="Documentation">
 <ul>
-<li><span class="docs-nav-section">Using Slath</span>
+<li><span class="docs-nav-section">Evaluate</span>
 <ul>
-<li><a href="../user/bots.html">Bots</a></li>
-<li><a href="../user/code.html">Browsing code</a></li>
-<li><a href="../user/mcp.html">Connecting agents over MCP</a></li>
-<li><a href="../user/forks.html">Forks</a></li>
-<li><a href="../user/navigation.html">Getting around</a></li>
-<li><a href="../user/merge-requests.html">Merge requests</a></li>
-<li><a href="../user/projects.html">Projects</a></li>
-<li><a href="../user/stacks.html">Stacks</a></li>
-<li><a href="../user/webhooks.html">Webhooks</a></li>
-<li><a href="../user/agents.html">Working with AI agents</a></li>
-<li><a href="../user/settings.html">Your settings</a></li>
+<li><a href="../start/evaluating.html">Evaluating Slath</a></li>
 </ul></li>
-<li><span class="docs-nav-section">Administration</span>
+<li><span class="docs-nav-section">Install</span>
 <ul>
-<li><a href="../admin/accounts.html">Accounts and sign-in</a></li>
-<li><a href="../admin/backup.html">Backup and restore</a></li>
-<li><a href="../admin/doctor.html">Diagnosing an installation</a></li>
-<li><a href="../admin/email.html">Email</a></li>
 <li><a href="../admin/install.html">Installing Slath</a></li>
-<li><a href="../admin/appearance.html">Instance logo</a></li>
-<li><a href="../admin/push-protection.html">Push protection</a></li>
-<li><a href="../admin/repositories.html">Repositories</a></li>
-<li><a href="../admin/secrets.html">Secrets and the master key</a></li>
-<li><a href="../admin/bootstrap.html">Setting up an instance from a file</a></li>
-<li><a href="../admin/upgrading.html">Upgrading Slath</a></li>
 <li><a href="../admin/verify.html">Verifying a release</a></li>
 </ul></li>
-<li><span class="docs-nav-section">Command line</span>
+<li><span class="docs-nav-section">Set up</span>
+<ul>
+<li><a href="../admin/bootstrap.html">Setting up an instance from a file</a></li>
+<li><a href="../admin/accounts.html">Accounts and sign-in</a></li>
+<li><a href="../admin/email.html">Email</a></li>
+<li><a href="../admin/repositories.html">Repositories</a></li>
+<li><a href="../admin/push-protection.html">Push protection</a></li>
+<li><a href="../admin/secrets.html">Secrets and the master key</a></li>
+<li><a href="../admin/appearance.html">Instance logo</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Use</span>
+<ul>
+<li><a href="../user/navigation.html">Getting around</a></li>
+<li><a href="../user/settings.html">Your settings</a></li>
+<li><a href="../user/code.html">Browsing code</a></li>
+<li><a href="../user/merge-requests.html">Merge requests</a></li>
+<li><a href="../user/stacks.html">Stacks</a></li>
+<li><a href="../user/forks.html">Forks</a></li>
+<li><a href="../user/projects.html">Projects</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Automate</span>
+<ul>
+<li><a href="../user/bots.html">Bots</a></li>
+<li><a href="../user/webhooks.html">Webhooks</a></li>
+<li><a href="../user/agents.html">Working with AI agents</a></li>
+<li><a href="../user/mcp.html">Connecting agents over MCP</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Operate</span>
+<ul>
+<li><a href="../admin/doctor.html">Diagnosing an installation</a></li>
+<li><a href="../admin/backup.html">Backup and restore</a></li>
+<li><a href="../admin/upgrading.html">Upgrading Slath</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Reference</span>
 <ul>
 <li><a href="../cli/index.html">JSON output of slath commands</a></li>
+<li><a href="../api/index.html">API reference</a></li>
+<li><a href="../api/meta.html">Meta</a></li>
+<li><a href="../api/user.html">User</a></li>
+<li><a href="../api/bots.html">Bots</a></li>
+<li><a href="../api/orgs.html">Orgs</a></li>
+<li><a href="../api/repos.html">Repos</a></li>
+<li><a href="../api/issues.html">Issues</a></li>
+<li><a href="../api/merge-requests.html">Merge requests</a></li>
+<li><a href="../api/statuses.html">Statuses</a></li>
+<li><a href="../api/webhooks.html">Webhooks</a></li>
+<li><a href="../api/work-orders.html">Work orders</a></li>
 </ul></li>
-<li><span class="docs-nav-section">Contributing</span>
+<li><span class="docs-nav-section">Contribute</span>
 <ul>
+<li><a href="../dev/architecture.html">Architecture</a></li>
 <li><a href="../dev/setup.html" aria-current="page">Developer setup</a></li>
 <li><a href="../dev/upgrades.html">Keeping upgrades safe</a></li>
 <li><a href="../dev/releasing.html">Releasing</a></li>
-</ul></li>
-<li><span class="docs-nav-section">API reference</span>
-<ul>
-<li><a href="../api/index.html">API reference</a></li>
-<li><a href="../api/bots.html">Bots</a></li>
-<li><a href="../api/issues.html">Issues</a></li>
-<li><a href="../api/merge-requests.html">Merge requests</a></li>
-<li><a href="../api/meta.html">Meta</a></li>
-<li><a href="../api/orgs.html">Orgs</a></li>
-<li><a href="../api/repos.html">Repos</a></li>
-<li><a href="../api/statuses.html">Statuses</a></li>
-<li><a href="../api/user.html">User</a></li>
-<li><a href="../api/webhooks.html">Webhooks</a></li>
-<li><a href="../api/work-orders.html">Work orders</a></li>
 </ul></li>
 </ul>
 </nav>

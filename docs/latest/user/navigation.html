@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Getting around · Slath 0.4.0 documentation</title>
+<title>Getting around · Slath 0.4.1 documentation</title>
 <link rel="stylesheet" href="../_theme/tokens.css">
 <link rel="stylesheet" href="../_theme/docs.css">
 <link rel="icon" type="image/svg+xml" href="../_theme/logo-light.svg" media="(prefers-color-scheme: light)">
@@ -18,7 +18,7 @@
 <header class="docs-header">
   <a class="docs-home" href="../index.html"><img class="docs-logo docs-logo-light" src="../_theme/logo-light.svg" alt="" width="24" height="24"><img class="docs-logo docs-logo-dark" src="../_theme/logo-dark.svg" alt="" width="24" height="24">Slath documentation</a>
   <a class="docs-contents-link" href="#docs-nav">Contents</a>
-  <p class="docs-version"><a href="../../versions.html" data-versions="../../versions.json" data-current="0.4.0">Version 0.4.0: other versions</a></p>
+  <p class="docs-version"><a href="../../versions.html" data-versions="../../versions.json" data-current="0.4.1">Version 0.4.1: other versions</a></p>
 </header>
 <div class="docs-layout">
 <main id="content" class="docs-content">
@@ -33,6 +33,7 @@ directly or through one of your teams.</li>
 first, then those blocked, then those waiting.</li>
 <li><strong>Assigned issues</strong>: open issues assigned to you.</li>
 </ul>
+<figure class="shot"><a class="shot-light" href="images/your-work-light.webp"><img src="images/your-work-light.webp" alt="Your work for Sam: a review request that is ready to merge, Sam&#39;s own draft merge request, which waits, no assigned issues, and the repository Sam opened lately." width="1040" height="552" loading="lazy" decoding="async"></a><a class="shot-dark" href="images/your-work-dark.webp"><img src="images/your-work-dark.webp" alt="Your work for Sam: a review request that is ready to merge, Sam&#39;s own draft merge request, which waits, no assigned issues, and the repository Sam opened lately." width="1040" height="552" loading="lazy" decoding="async"></a><figcaption>Your work: review requests, your merge requests, and assigned issues</figcaption></figure>
 <p>Each group of merge requests has a readiness bar: green for ready, red for
 blocked, gray for waiting, with the count of each next to it, and the first
 ten of each group show. The tabs beside <strong>Overview</strong> hold the full lists,
@@ -43,6 +44,7 @@ says in words what its icon shows, such as "Ready to merge" or "2 of 3
 checks failed". Next to the groups, <strong>Starred</strong> and <strong>Recent</strong> list the
 repositories you starred and those you opened lately; only you see them.
 A repository you can no longer read drops off the page and its lists.</p>
+<figure class="shot"><a class="shot-light" href="images/merge-request-list-light.webp"><img src="images/merge-request-list-light.webp" alt="The open merge requests of acme/storefront in three groups: one ready to merge, one waiting for an approval, and a draft." width="1040" height="549" loading="lazy" decoding="async"></a><a class="shot-dark" href="images/merge-request-list-dark.webp"><img src="images/merge-request-list-dark.webp" alt="The open merge requests of acme/storefront in three groups: one ready to merge, one waiting for an approval, and a draft." width="1040" height="549" loading="lazy" decoding="async"></a><figcaption>A repository&#39;s merge requests, grouped by readiness</figcaption></figure>
 <p>Through the API, <code>GET /api/v1/user/merge-requests</code> lists your open merge
 requests (<code>?role=reviewer</code> those asking for your review), and
 <code>GET /api/v1/user/issues</code> the open issues assigned to you, in the same
@@ -130,62 +132,73 @@ stars or unstars one. Tokens need <code>user:read</code> to list and <code>user:
 change stars, and <code>repo:read</code> as well for private and internal
 repositories.</p>
 
-<nav class="docs-pager" aria-label="Previous and next page"><a rel="prev" href="../user/forks.html">Previous: Forks</a><a rel="next" href="../user/merge-requests.html">Next: Merge requests</a></nav>
+<nav class="docs-pager" aria-label="Previous and next page"><a rel="prev" href="../admin/appearance.html">Previous: Instance logo</a><a rel="next" href="../user/settings.html">Next: Your settings</a></nav>
 </main>
 <nav class="docs-nav" id="docs-nav" aria-label="Documentation">
 <ul>
-<li><span class="docs-nav-section">Using Slath</span>
+<li><span class="docs-nav-section">Evaluate</span>
 <ul>
-<li><a href="../user/bots.html">Bots</a></li>
-<li><a href="../user/code.html">Browsing code</a></li>
-<li><a href="../user/mcp.html">Connecting agents over MCP</a></li>
-<li><a href="../user/forks.html">Forks</a></li>
-<li><a href="../user/navigation.html" aria-current="page">Getting around</a></li>
-<li><a href="../user/merge-requests.html">Merge requests</a></li>
-<li><a href="../user/projects.html">Projects</a></li>
-<li><a href="../user/stacks.html">Stacks</a></li>
-<li><a href="../user/webhooks.html">Webhooks</a></li>
-<li><a href="../user/agents.html">Working with AI agents</a></li>
-<li><a href="../user/settings.html">Your settings</a></li>
+<li><a href="../start/evaluating.html">Evaluating Slath</a></li>
 </ul></li>
-<li><span class="docs-nav-section">Administration</span>
+<li><span class="docs-nav-section">Install</span>
 <ul>
-<li><a href="../admin/accounts.html">Accounts and sign-in</a></li>
-<li><a href="../admin/backup.html">Backup and restore</a></li>
-<li><a href="../admin/doctor.html">Diagnosing an installation</a></li>
-<li><a href="../admin/email.html">Email</a></li>
 <li><a href="../admin/install.html">Installing Slath</a></li>
-<li><a href="../admin/appearance.html">Instance logo</a></li>
-<li><a href="../admin/push-protection.html">Push protection</a></li>
-<li><a href="../admin/repositories.html">Repositories</a></li>
-<li><a href="../admin/secrets.html">Secrets and the master key</a></li>
-<li><a href="../admin/bootstrap.html">Setting up an instance from a file</a></li>
-<li><a href="../admin/upgrading.html">Upgrading Slath</a></li>
 <li><a href="../admin/verify.html">Verifying a release</a></li>
 </ul></li>
-<li><span class="docs-nav-section">Command line</span>
+<li><span class="docs-nav-section">Set up</span>
+<ul>
+<li><a href="../admin/bootstrap.html">Setting up an instance from a file</a></li>
+<li><a href="../admin/accounts.html">Accounts and sign-in</a></li>
+<li><a href="../admin/email.html">Email</a></li>
+<li><a href="../admin/repositories.html">Repositories</a></li>
+<li><a href="../admin/push-protection.html">Push protection</a></li>
+<li><a href="../admin/secrets.html">Secrets and the master key</a></li>
+<li><a href="../admin/appearance.html">Instance logo</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Use</span>
+<ul>
+<li><a href="../user/navigation.html" aria-current="page">Getting around</a></li>
+<li><a href="../user/settings.html">Your settings</a></li>
+<li><a href="../user/code.html">Browsing code</a></li>
+<li><a href="../user/merge-requests.html">Merge requests</a></li>
+<li><a href="../user/stacks.html">Stacks</a></li>
+<li><a href="../user/forks.html">Forks</a></li>
+<li><a href="../user/projects.html">Projects</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Automate</span>
+<ul>
+<li><a href="../user/bots.html">Bots</a></li>
+<li><a href="../user/webhooks.html">Webhooks</a></li>
+<li><a href="../user/agents.html">Working with AI agents</a></li>
+<li><a href="../user/mcp.html">Connecting agents over MCP</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Operate</span>
+<ul>
+<li><a href="../admin/doctor.html">Diagnosing an installation</a></li>
+<li><a href="../admin/backup.html">Backup and restore</a></li>
+<li><a href="../admin/upgrading.html">Upgrading Slath</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Reference</span>
 <ul>
 <li><a href="../cli/index.html">JSON output of slath commands</a></li>
+<li><a href="../api/index.html">API reference</a></li>
+<li><a href="../api/meta.html">Meta</a></li>
+<li><a href="../api/user.html">User</a></li>
+<li><a href="../api/bots.html">Bots</a></li>
+<li><a href="../api/orgs.html">Orgs</a></li>
+<li><a href="../api/repos.html">Repos</a></li>
+<li><a href="../api/issues.html">Issues</a></li>
+<li><a href="../api/merge-requests.html">Merge requests</a></li>
+<li><a href="../api/statuses.html">Statuses</a></li>
+<li><a href="../api/webhooks.html">Webhooks</a></li>
+<li><a href="../api/work-orders.html">Work orders</a></li>
 </ul></li>
-<li><span class="docs-nav-section">Contributing</span>
+<li><span class="docs-nav-section">Contribute</span>
 <ul>
+<li><a href="../dev/architecture.html">Architecture</a></li>
 <li><a href="../dev/setup.html">Developer setup</a></li>
 <li><a href="../dev/upgrades.html">Keeping upgrades safe</a></li>
 <li><a href="../dev/releasing.html">Releasing</a></li>
-</ul></li>
-<li><span class="docs-nav-section">API reference</span>
-<ul>
-<li><a href="../api/index.html">API reference</a></li>
-<li><a href="../api/bots.html">Bots</a></li>
-<li><a href="../api/issues.html">Issues</a></li>
-<li><a href="../api/merge-requests.html">Merge requests</a></li>
-<li><a href="../api/meta.html">Meta</a></li>
-<li><a href="../api/orgs.html">Orgs</a></li>
-<li><a href="../api/repos.html">Repos</a></li>
-<li><a href="../api/statuses.html">Statuses</a></li>
-<li><a href="../api/user.html">User</a></li>
-<li><a href="../api/webhooks.html">Webhooks</a></li>
-<li><a href="../api/work-orders.html">Work orders</a></li>
 </ul></li>
 </ul>
 </nav>

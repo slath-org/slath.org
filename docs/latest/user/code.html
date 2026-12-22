@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Browsing code · Slath 0.4.0 documentation</title>
+<title>Browsing code · Slath 0.4.1 documentation</title>
 <link rel="stylesheet" href="../_theme/tokens.css">
 <link rel="stylesheet" href="../_theme/docs.css">
 <link rel="icon" type="image/svg+xml" href="../_theme/logo-light.svg" media="(prefers-color-scheme: light)">
@@ -18,7 +18,7 @@
 <header class="docs-header">
   <a class="docs-home" href="../index.html"><img class="docs-logo docs-logo-light" src="../_theme/logo-light.svg" alt="" width="24" height="24"><img class="docs-logo docs-logo-dark" src="../_theme/logo-dark.svg" alt="" width="24" height="24">Slath documentation</a>
   <a class="docs-contents-link" href="#docs-nav">Contents</a>
-  <p class="docs-version"><a href="../../versions.html" data-versions="../../versions.json" data-current="0.4.0">Version 0.4.0: other versions</a></p>
+  <p class="docs-version"><a href="../../versions.html" data-versions="../../versions.json" data-current="0.4.1">Version 0.4.1: other versions</a></p>
 </header>
 <div class="docs-layout">
 <main id="content" class="docs-content">
@@ -32,6 +32,7 @@ each, and when. The commit's title links to the commit. In a large
 repository that may take a moment the first time: the column then says
 "Computing…" and fills in by itself (or after <strong>Reload</strong> without
 scripts). Later visits are instant.</p>
+<figure class="shot"><a class="shot-light" href="images/folder-light.webp"><img src="images/folder-light.webp" alt="The folder apps/web of a monorepo: its files and folders with the commit that last changed each and when, the Find file and History buttons, and the folder&#39;s README rendered below." width="1040" height="744" loading="lazy" decoding="async"></a><a class="shot-dark" href="images/folder-dark.webp"><img src="images/folder-dark.webp" alt="The folder apps/web of a monorepo: its files and folders with the commit that last changed each and when, the Find file and History buttons, and the folder&#39;s README rendered below." width="1040" height="744" loading="lazy" decoding="async"></a><figcaption>A folder with its README</figcaption></figure>
 <p>A folder with more than 150 entries lists the first 100 and says how
 many there are in all; <strong>Load 100 more</strong> below the list adds the next
 ones, and <strong>Find file</strong> reaches any of them directly.</p>
@@ -56,6 +57,7 @@ can't tell two languages apart by their code, Slath picks as Pygments
 does.
 Files in a language Pygments doesn't know show as plain text. Diffs are
 highlighted the same way.</p>
+<figure class="shot"><a class="shot-light" href="images/file-light.webp"><img src="images/file-light.webp" alt="The Rust file services/api/src/main.rs with line numbers and highlighting, below links to its raw text, blame, history, and permalink." width="1040" height="502" loading="lazy" decoding="async"></a><a class="shot-dark" href="images/file-dark.webp"><img src="images/file-dark.webp" alt="The Rust file services/api/src/main.rs with line numbers and highlighting, below links to its raw text, blame, history, and permalink." width="1040" height="502" loading="lazy" decoding="async"></a><figcaption>A file</figcaption></figure>
 <h2 id="documents">Documents<a href="#documents" aria-label="Link to heading 'Documents'" class="anchor"></a></h2>
 <p>A Markdown (<code>.md</code>, <code>.markdown</code>) or reStructuredText (<code>.rst</code>, <code>.rest</code>)
 file opens <strong>Rendered</strong>. <strong>Source</strong> above it shows the text with line
@@ -72,8 +74,8 @@ reStructuredText <code>code-block</code>, <code>code</code>, and <code>sourcecod
 they name no language, and in the language their code looks like when
 they name <code>guess</code>, as in Sphinx). Inline code (<code>``like this``</code>
 in reStructuredText, <code>`like this`</code> in Markdown) shows in the code
-font, unhighlighted. A document too large to render in time shows its
-source with a notice.</p>
+font, unhighlighted. A document too large or too complex to render shows
+its source with a notice.</p>
 <h3 id="diagrams">Diagrams<a href="#diagrams" aria-label="Link to heading 'Diagrams'" class="anchor"></a></h3>
 <p><a href="https://mermaid.js.org/">Mermaid</a> diagrams in a document are drawn as
 pictures: in Markdown a code block of the language <code>mermaid</code>
@@ -115,6 +117,7 @@ on a file, those that changed the file. <strong>Blame</strong> shows, for each l
 of a file, the commit that last changed it. Both stay fast in large
 repositories, because Slath keeps an index of which paths each commit
 changes.</p>
+<figure class="shot"><a class="shot-light" href="images/history-light.webp"><img src="images/history-light.webp" alt="The history of the branch main: seven commits by three people, newest first, each with its title, author, and when." width="1040" height="577" loading="lazy" decoding="async"></a><a class="shot-dark" href="images/history-dark.webp"><img src="images/history-dark.webp" alt="The history of the branch main: seven commits by three people, newest first, each with its title, author, and when." width="1040" height="577" loading="lazy" decoding="async"></a><figcaption>A branch&#39;s history</figcaption></figure>
 <h2 id="cloning-part-of-a-large-repository">Cloning part of a large repository<a href="#cloning-part-of-a-large-repository" aria-label="Link to heading 'Cloning part of a large repository'" class="anchor"></a></h2>
 <p>You don't need all of a large repository's history and files to work
 on one part of it. Git can leave out file contents until they're needed
@@ -131,62 +134,73 @@ cd mono
 jj sparse set --clear --add apps/web
 </code></pre>
 
-<nav class="docs-pager" aria-label="Previous and next page"><a rel="prev" href="../user/bots.html">Previous: Bots</a><a rel="next" href="../user/mcp.html">Next: Connecting agents over MCP</a></nav>
+<nav class="docs-pager" aria-label="Previous and next page"><a rel="prev" href="../user/settings.html">Previous: Your settings</a><a rel="next" href="../user/merge-requests.html">Next: Merge requests</a></nav>
 </main>
 <nav class="docs-nav" id="docs-nav" aria-label="Documentation">
 <ul>
-<li><span class="docs-nav-section">Using Slath</span>
+<li><span class="docs-nav-section">Evaluate</span>
 <ul>
-<li><a href="../user/bots.html">Bots</a></li>
-<li><a href="../user/code.html" aria-current="page">Browsing code</a></li>
-<li><a href="../user/mcp.html">Connecting agents over MCP</a></li>
-<li><a href="../user/forks.html">Forks</a></li>
-<li><a href="../user/navigation.html">Getting around</a></li>
-<li><a href="../user/merge-requests.html">Merge requests</a></li>
-<li><a href="../user/projects.html">Projects</a></li>
-<li><a href="../user/stacks.html">Stacks</a></li>
-<li><a href="../user/webhooks.html">Webhooks</a></li>
-<li><a href="../user/agents.html">Working with AI agents</a></li>
-<li><a href="../user/settings.html">Your settings</a></li>
+<li><a href="../start/evaluating.html">Evaluating Slath</a></li>
 </ul></li>
-<li><span class="docs-nav-section">Administration</span>
+<li><span class="docs-nav-section">Install</span>
 <ul>
-<li><a href="../admin/accounts.html">Accounts and sign-in</a></li>
-<li><a href="../admin/backup.html">Backup and restore</a></li>
-<li><a href="../admin/doctor.html">Diagnosing an installation</a></li>
-<li><a href="../admin/email.html">Email</a></li>
 <li><a href="../admin/install.html">Installing Slath</a></li>
-<li><a href="../admin/appearance.html">Instance logo</a></li>
-<li><a href="../admin/push-protection.html">Push protection</a></li>
-<li><a href="../admin/repositories.html">Repositories</a></li>
-<li><a href="../admin/secrets.html">Secrets and the master key</a></li>
-<li><a href="../admin/bootstrap.html">Setting up an instance from a file</a></li>
-<li><a href="../admin/upgrading.html">Upgrading Slath</a></li>
 <li><a href="../admin/verify.html">Verifying a release</a></li>
 </ul></li>
-<li><span class="docs-nav-section">Command line</span>
+<li><span class="docs-nav-section">Set up</span>
+<ul>
+<li><a href="../admin/bootstrap.html">Setting up an instance from a file</a></li>
+<li><a href="../admin/accounts.html">Accounts and sign-in</a></li>
+<li><a href="../admin/email.html">Email</a></li>
+<li><a href="../admin/repositories.html">Repositories</a></li>
+<li><a href="../admin/push-protection.html">Push protection</a></li>
+<li><a href="../admin/secrets.html">Secrets and the master key</a></li>
+<li><a href="../admin/appearance.html">Instance logo</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Use</span>
+<ul>
+<li><a href="../user/navigation.html">Getting around</a></li>
+<li><a href="../user/settings.html">Your settings</a></li>
+<li><a href="../user/code.html" aria-current="page">Browsing code</a></li>
+<li><a href="../user/merge-requests.html">Merge requests</a></li>
+<li><a href="../user/stacks.html">Stacks</a></li>
+<li><a href="../user/forks.html">Forks</a></li>
+<li><a href="../user/projects.html">Projects</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Automate</span>
+<ul>
+<li><a href="../user/bots.html">Bots</a></li>
+<li><a href="../user/webhooks.html">Webhooks</a></li>
+<li><a href="../user/agents.html">Working with AI agents</a></li>
+<li><a href="../user/mcp.html">Connecting agents over MCP</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Operate</span>
+<ul>
+<li><a href="../admin/doctor.html">Diagnosing an installation</a></li>
+<li><a href="../admin/backup.html">Backup and restore</a></li>
+<li><a href="../admin/upgrading.html">Upgrading Slath</a></li>
+</ul></li>
+<li><span class="docs-nav-section">Reference</span>
 <ul>
 <li><a href="../cli/index.html">JSON output of slath commands</a></li>
+<li><a href="../api/index.html">API reference</a></li>
+<li><a href="../api/meta.html">Meta</a></li>
+<li><a href="../api/user.html">User</a></li>
+<li><a href="../api/bots.html">Bots</a></li>
+<li><a href="../api/orgs.html">Orgs</a></li>
+<li><a href="../api/repos.html">Repos</a></li>
+<li><a href="../api/issues.html">Issues</a></li>
+<li><a href="../api/merge-requests.html">Merge requests</a></li>
+<li><a href="../api/statuses.html">Statuses</a></li>
+<li><a href="../api/webhooks.html">Webhooks</a></li>
+<li><a href="../api/work-orders.html">Work orders</a></li>
 </ul></li>
-<li><span class="docs-nav-section">Contributing</span>
+<li><span class="docs-nav-section">Contribute</span>
 <ul>
+<li><a href="../dev/architecture.html">Architecture</a></li>
 <li><a href="../dev/setup.html">Developer setup</a></li>
 <li><a href="../dev/upgrades.html">Keeping upgrades safe</a></li>
 <li><a href="../dev/releasing.html">Releasing</a></li>
-</ul></li>
-<li><span class="docs-nav-section">API reference</span>
-<ul>
-<li><a href="../api/index.html">API reference</a></li>
-<li><a href="../api/bots.html">Bots</a></li>
-<li><a href="../api/issues.html">Issues</a></li>
-<li><a href="../api/merge-requests.html">Merge requests</a></li>
-<li><a href="../api/meta.html">Meta</a></li>
-<li><a href="../api/orgs.html">Orgs</a></li>
-<li><a href="../api/repos.html">Repos</a></li>
-<li><a href="../api/statuses.html">Statuses</a></li>
-<li><a href="../api/user.html">User</a></li>
-<li><a href="../api/webhooks.html">Webhooks</a></li>
-<li><a href="../api/work-orders.html">Work orders</a></li>
 </ul></li>
 </ul>
 </nav>
