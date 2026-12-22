@@ -77,8 +77,8 @@
               <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#list-checks"/></svg><span>Facts, briefs, review tiers, and code owners for review that scales</span></li>
               <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#folder-tree"/></svg><span>Projects inside a repository, for monorepos</span></li>
             </ul>
-            <p>It updates from 0.3 by restarting.</p>
-            <a class="more" href="https://github.com/slath-org/slath/releases/tag/v0.4.0">Release notes<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#external-link"/></svg></a>
+            <p>Slath 0.4.1 fixes security problems of earlier releases, so update soon. From 0.3 and 0.4, you install it and restart.</p>
+            <a class="more" href="https://github.com/slath-org/slath/releases/tag/v0.4.1">Release notes<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#external-link"/></svg></a>
           </aside>
         </div>
       </div>
@@ -157,7 +157,7 @@
                 <li>
                   <p>Download the release's Compose files and start the sandbox:</p>
                   <div class="command">
-                    <pre tabindex="0" id="cmd-sandbox-start"><code>curl -fsSL https://github.com/slath-org/slath/releases/download/v0.4.0/slath-compose-0.4.0.tar.gz | tar -xz
+                    <pre tabindex="0" id="cmd-sandbox-start"><code>curl -fsSL https://github.com/slath-org/slath/releases/download/v0.4.1/slath-compose-0.4.1.tar.gz | tar -xz
 cd compose/agent-sandbox
 docker compose up -d
 docker compose logs seed   # wait for "Slath agent sandbox"</code></pre>
@@ -204,7 +204,7 @@ git push origin say-hello</code></pre>
                 <li>
                   <p>Download the release's Compose files and set the database password:</p>
                   <div class="command">
-                    <pre tabindex="0" id="cmd-compose-get"><code>curl -fsSL https://github.com/slath-org/slath/releases/download/v0.4.0/slath-compose-0.4.0.tar.gz | tar -xz
+                    <pre tabindex="0" id="cmd-compose-get"><code>curl -fsSL https://github.com/slath-org/slath/releases/download/v0.4.1/slath-compose-0.4.1.tar.gz | tar -xz
 cd compose
 printf 'SLATH_DB_PASSWORD=%s\nSLATH_PUBLIC_URL=http://localhost:3000\n' "$(openssl rand -hex 24)" &gt; .env</code></pre>
                     <button class="icon-button copy" type="button" data-copy="cmd-compose-get" hidden><svg class="icon icon-copy" aria-hidden="true"><use href="assets/icons.svg#copy"/></svg><svg class="icon icon-copied" aria-hidden="true"><use href="assets/icons.svg#check"/></svg><span class="tip">Copy commands</span></button>
@@ -242,7 +242,7 @@ docker compose run --rm slath admin create-user --admin \
                 <li>
                   <p>Download the binary, check its signature with the GitHub CLI, and install it. On ARM servers, use <code>aarch64</code> in place of <code>x86_64</code>.</p>
                   <div class="command">
-                    <pre tabindex="0" id="cmd-server-get"><code>v=0.4.0
+                    <pre tabindex="0" id="cmd-server-get"><code>v=0.4.1
 gh release download "v$v" --repo slath-org/slath --pattern "slath-$v-x86_64-linux"
 gh attestation verify "slath-$v-x86_64-linux" --repo slath-org/slath \
     --signer-workflow slath-org/slath/.github/workflows/release.yml \
@@ -283,11 +283,11 @@ sudo slath setup --public-url https://git.example.org \
             </div>
             <div class="tile">
               <header>
-                <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#info"/></svg>Coming from 0.3</p>
-                <h3>Install 0.4 and restart</h3>
+                <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#info"/></svg>Coming from 0.3 or 0.4</p>
+                <h3>Install 0.4.1 and restart</h3>
               </header>
-              <p>Slath checks the installation, backs it up, and migrates. Run <code>slath upgrade --check</code> first: it lists what 0.4 may need from you, such as a newer Git. The 0.1 and 0.2 previews can't be upgraded; start those with a new database.</p>
-              <a class="more" href="docs/latest/admin/upgrading.html#040">Changes in 0.4<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"/></svg></a>
+              <p>Slath checks the installation, backs it up, and migrates. Run <code>slath upgrade --check</code> first: it lists what the new version may need from you, such as a newer Git. After the update, some approvals of open merge requests may need another look. The 0.1 and 0.2 previews can't be upgraded; start those with a new database.</p>
+              <a class="more" href="docs/latest/admin/upgrading.html#changes-that-may-need-you">Changes that may need you<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"/></svg></a>
             </div>
           </div>
         </div>
@@ -530,7 +530,7 @@ sudo slath setup --public-url https://git.example.org \
               <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg><span>Import from other Git servers</span></li>
               <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg><span>Scheduled backups, <code>slath doctor</code>, updates by restarting, and signed releases</span></li>
             </ul>
-            <a class="more" href="https://github.com/slath-org/slath/blob/v0.4.0/CHANGELOG.md">Changelog<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#external-link"/></svg></a>
+            <a class="more" href="https://github.com/slath-org/slath/blob/v0.4.1/CHANGELOG.md">Changelog<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#external-link"/></svg></a>
           </div>
           <div class="span-3 stack">
             <div class="tile">
@@ -616,7 +616,7 @@ sudo slath setup --public-url https://git.example.org \
         </div>
         <div class="actions">
           <a class="button button-primary" href="https://github.com/slath-org/slath">Source code<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#external-link"/></svg></a>
-          <a class="button" href="https://github.com/slath-org/slath/blob/v0.4.0/CHANGELOG.md">Changelog<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#external-link"/></svg></a>
+          <a class="button" href="https://github.com/slath-org/slath/blob/v0.4.1/CHANGELOG.md">Changelog<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#external-link"/></svg></a>
           <a class="button" href="https://github.com/slath-org/slath/blob/main/CONTRIBUTING.md">Contributing<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#external-link"/></svg></a>
           <a class="button" href="https://github.com/slath-org/slath/blob/main/SECURITY.md">Report a security issue<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#external-link"/></svg></a>
         </div>

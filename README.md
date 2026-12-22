@@ -84,7 +84,7 @@ CLI, Git, jj, Python 3, Node.js, OpenSSL, and cwebp:
 
 ```sh
 cd screenshots && npm ci && npx playwright install --only-shell chromium && cd ..
-screenshots/run.sh 0.4.0
+screenshots/run.sh 0.4.1
 ```
 
 Every day, `.github/workflows/screenshots.yml` does the same for the
